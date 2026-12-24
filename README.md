@@ -9,7 +9,9 @@ Cryptographic cores and software for dau: hashes, keyed hashes, checksums and ci
 
 ## Overview
 
-dau-crypt holds cryptographic cores for dau and the tiles that put them behind polars expressions: digests, keyed hashes, checksums and ciphers over columns. They are declared in `dau_crypt/config/dau-crypt/cores.yaml`. Select the group with `+dau-crypt=cores` to compose them next to dau-core's palette. The group has no cores yet.
+dau-crypt holds cryptographic cores for dau and the tiles that put them behind polars expressions: digests, keyed hashes, checksums and ciphers over columns. They are declared in `dau_crypt/config/dau-crypt/cores.yaml`. Select the group with `+dau-crypt=cores` to compose them next to dau-core's palette.
+
+- `sha256` replaces a fixed-width key of up to 48 bytes in each row with the leading words of the key's SHA-256 digest. Its rounds are a 64-stage pipeline, and it takes a row every `max(KEY_WORDS, DIGEST_WORDS)` cycles. `dau_crypt.sha256` is its golden and the packing of keys and digests into stream words.
 
 ## Documentation
 

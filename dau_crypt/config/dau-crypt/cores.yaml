@@ -1,3 +1,35 @@
 # The option a design or an override selects: `+dau-crypt=cores`.
 # It composes this package's cores at /dau-crypt/<core-name> and its tiles
 # at /dau-crypt/<tile-name>, next to dau-core's palette.
+
+sha256:
+  _target_: dau_core.cores.CoreDefinition
+  name: sha256
+  kind: operator
+  module: dau_sha256
+  source: dau_sha256.sv
+  source_package: dau_crypt.hdl
+  description: 'Row stage: replaces each row''s key, its KEY_WORDS 64-bit words (8*KEY_WORDS bytes, packed little-endian),
+    with the leading DIGEST_WORDS words of the key''s SHA-256 digest, packed the same way. A key of at most 48 bytes pads
+    into one block, so a row costs one compression. A free-running pipeline of 64 rounds, one to a stage, behind a row
+    queue: one row out per row in, a row every max(KEY_WORDS, DIGEST_WORDS) cycles with a ready sink, and no state across
+    rows. Silent on success. A row torn by input_last before its last word is ERR_STREAM, reported once the rows already
+    forwarded have left.'
+  golden: dau_crypt.sha256:sha256_digest
+  bench: dau_crypt.tests.dau_sha256_tb
+  contract_kind: row-stream
+  record_words_param: KEY_WORDS
+  output_record_words_param: DIGEST_WORDS
+  # the default shape: a 16-byte key in and a 32-byte digest out are two
+  # words in and four out, so the output sets the pace
+  ingest:
+    rows: 1
+    per_cycles: 4
+  success_close_out: false
+  parameters:
+    KEY_WORDS:
+      default: 2
+      maximum: 6
+    DIGEST_WORDS:
+      default: 4
+      maximum: 4
