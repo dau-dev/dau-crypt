@@ -1,0 +1,3 @@
+# The option a design or an override selects: `+dau-crypt=cores`.
+# It composes this package's cores at /dau-crypt/<core-name> and its tiles
+# at /dau-crypt/<tile-name>, next to dau-core's palette.
