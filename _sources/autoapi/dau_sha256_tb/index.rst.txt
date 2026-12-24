@@ -1,0 +1,125 @@
+dau_sha256_tb
+=============
+
+.. py:module:: dau_sha256_tb
+
+.. autoapi-nested-parse::
+
+   The cocotb bench for ``sha256``: every row against hashlib over edge and
+   random keys, under backpressure on both sides, batches back to back, a torn
+   row closing out once the rows before it have left, and the declared rate.
+
+   The build's shape comes from ``DAU_SHA256_KEY_WORDS`` and
+   ``DAU_SHA256_DIGEST_WORDS``, the registry defaults when unset.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_sha256_tb._PARAMETERS
+   dau_sha256_tb._DEFAULTS
+   dau_sha256_tb.KEY_WORDS
+   dau_sha256_tb.DIGEST_WORDS
+   dau_sha256_tb.ERR_STREAM
+   dau_sha256_tb._RNG
+   dau_sha256_tb._KEYS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_sha256_tb._key
+   dau_sha256_tb._start
+   dau_sha256_tb._send
+   dau_sha256_tb._quiet
+   dau_sha256_tb._collect
+   dau_sha256_tb._hash
+   dau_sha256_tb.every_row_matches_hashlib
+   dau_sha256_tb.backpressure_on_both_sides
+   dau_sha256_tb.batches_follow_back_to_back
+   dau_sha256_tb.a_torn_row_reports_stream_and_recovers
+   dau_sha256_tb.constrained_random_batches_match_hashlib
+   dau_sha256_tb.sustained_ingest_meets_registry_floor
+
+
+Module Contents
+---------------
+
+.. py:data:: _PARAMETERS
+
+.. py:data:: _DEFAULTS
+
+.. py:data:: KEY_WORDS
+
+.. py:data:: DIGEST_WORDS
+
+.. py:data:: ERR_STREAM
+   :value: 2
+
+
+.. py:data:: _RNG
+
+.. py:function:: _key(rng: random.Random = _RNG) -> bytes
+
+.. py:data:: _KEYS
+
+.. py:function:: _start(dut) -> None
+   :async:
+
+
+.. py:function:: _send(dut, words: collections.abc.Sequence[int], *, valid_pattern: collections.abc.Sequence[int] = (1, )) -> None
+   :async:
+
+
+.. py:function:: _quiet(dut, cycles: int = 8) -> None
+   :async:
+
+
+   Nothing follows a batch's last row: the downstream core closes it out.
+
+
+.. py:function:: _collect(dut, *, ready_pattern: collections.abc.Sequence[int] = (1, )) -> list[int]
+   :async:
+
+
+   Output words up to the one carrying output_last. A stalled beat must
+   stay asserted and unchanged until it fires.
+
+
+.. py:function:: _hash(dut, keys: collections.abc.Sequence[bytes], *, ready_pattern: collections.abc.Sequence[int] = (1, ), valid_pattern: collections.abc.Sequence[int] = (1, )) -> None
+   :async:
+
+
+.. py:function:: every_row_matches_hashlib(dut)
+   :async:
+
+
+.. py:function:: backpressure_on_both_sides(dut)
+   :async:
+
+
+.. py:function:: batches_follow_back_to_back(dut)
+   :async:
+
+
+   The next batch's rows enter behind the last row of the one before,
+   and each batch ends on its own last row.
+
+
+.. py:function:: a_torn_row_reports_stream_and_recovers(dut)
+   :async:
+
+
+.. py:function:: constrained_random_batches_match_hashlib(dut)
+   :async:
+
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+

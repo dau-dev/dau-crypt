@@ -1,0 +1,25 @@
+test_sha256
+===========
+
+.. py:module:: test_sha256
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_sha256.test_a_key_packs_little_endian_into_words
+   test_sha256.test_a_digest_unpacks_to_the_leading_bytes
+   test_sha256.test_a_key_of_the_wrong_width_is_refused
+
+
+Module Contents
+---------------
+
+.. py:function:: test_a_key_packs_little_endian_into_words() -> None
+
+.. py:function:: test_a_digest_unpacks_to_the_leading_bytes() -> None
+
+.. py:function:: test_a_key_of_the_wrong_width_is_refused() -> None
+

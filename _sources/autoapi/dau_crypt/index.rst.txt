@@ -12,6 +12,7 @@ Submodules
 
    /autoapi/dau_crypt/config/index
    /autoapi/dau_crypt/hdl/index
+   /autoapi/dau_crypt/sha256/index
 
 
 Attributes

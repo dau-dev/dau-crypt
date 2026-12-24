@@ -1,0 +1,44 @@
+dau_crypt.sha256
+================
+
+.. py:module:: dau_crypt.sha256
+
+.. autoapi-nested-parse::
+
+   The ``sha256`` core's golden and its row layout.
+
+   A row's key is ``8 * key_words`` bytes packed little-endian into 64-bit
+   stream words, the way a host buffer of fixed-width keys reads as ``uint64``,
+   and the row out is the leading ``8 * digest_words`` bytes of the key's
+   SHA-256 digest, packed the same way.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_crypt.sha256.sha256_digest
+   dau_crypt.sha256.pack_keys
+   dau_crypt.sha256.unpack_digests
+
+
+Module Contents
+---------------
+
+.. py:function:: sha256_digest(key: bytes, digest_words: int = 4) -> bytes
+
+   The leading ``8 * digest_words`` bytes of ``SHA-256(key)``.
+
+
+.. py:function:: pack_keys(keys: collections.abc.Sequence[bytes], key_words: int) -> list[int]
+
+   The stream words for ``keys``, each exactly ``8 * key_words`` bytes.
+
+
+.. py:function:: unpack_digests(words: collections.abc.Sequence[int], digest_words: int) -> list[bytes]
+
+   The digests in ``words``, ``digest_words`` words to a row.
+
+

@@ -6,8 +6,17 @@ test_registry
 .. autoapi-nested-parse::
 
    This package's cores and tiles compose into dau-core's registry as the
-   ``dau-crypt`` group.
+   ``dau-crypt`` group, and each core declares the parameters of its HDL.
 
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_registry.CORES
+   test_registry.UNMEASURED
 
 
 Functions
@@ -16,10 +25,15 @@ Functions
 .. autoapisummary::
 
    test_registry.test_the_group_composes_from_the_installed_entry_point
+   test_registry.test_the_cores_compose_under_this_packages_group
 
 
 Module Contents
 ---------------
+
+.. py:data:: CORES
+
+.. py:data:: UNMEASURED
 
 .. py:function:: test_the_group_composes_from_the_installed_entry_point() -> None
 
@@ -28,4 +42,6 @@ Module Contents
    ``+dau-crypt=cores`` composes to the plain string ``cores`` and loads
    nothing.
 
+
+.. py:function:: test_the_cores_compose_under_this_packages_group(name: str) -> None
 

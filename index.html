@@ -121,12 +121,27 @@
       <span class="fd-link-text">dau_crypt.hdl</span>
     </a>
   </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_crypt/sha256/index.html">
+      <span class="fd-link-text">dau_crypt.sha256</span>
+    </a>
+  </li>
 </ul>
     </details>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_sha256/index.html">
+      <span class="fd-link-text">test_sha256</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/test_benches/index.html">
       <span class="fd-link-text">test_benches</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_sha256_tb/index.html">
+      <span class="fd-link-text">dau_sha256_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -185,7 +200,10 @@
 <a class="reference external" href="https://pypi.python.org/pypi/dau-crypt"><img alt="PyPI" src="https://img.shields.io/pypi/v/dau-crypt.svg" /></a></p>
 <section id="overview">
 <h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
-<p>dau-crypt holds cryptographic cores for dau and the tiles that put them behind polars expressions: digests, keyed hashes, checksums and ciphers over columns. They are declared in <code class="docutils literal notranslate"><span class="pre">dau_crypt/config/dau-crypt/cores.yaml</span></code>. Select the group with <code class="docutils literal notranslate"><span class="pre">+dau-crypt=cores</span></code> to compose them next to dau-core’s palette. The group has no cores yet.</p>
+<p>dau-crypt holds cryptographic cores for dau and the tiles that put them behind polars expressions: digests, keyed hashes, checksums and ciphers over columns. They are declared in <code class="docutils literal notranslate"><span class="pre">dau_crypt/config/dau-crypt/cores.yaml</span></code>. Select the group with <code class="docutils literal notranslate"><span class="pre">+dau-crypt=cores</span></code> to compose them next to dau-core’s palette.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code> replaces a fixed-width key of up to 48 bytes in each row with the leading words of the key’s SHA-256 digest. Its rounds are a 64-stage pipeline, and it takes a row every <code class="docutils literal notranslate"><span class="pre">max(KEY_WORDS,</span> <span class="pre">DIGEST_WORDS)</span></code> cycles. <code class="docutils literal notranslate"><span class="pre">dau_crypt.sha256</span></code> is its golden and the packing of keys and digests into stream words.</p></li>
+</ul>
 </section>
 <section id="documentation">
 <h2>Documentation<a class="headerlink" href="#documentation" title="Link to this heading">¶</a></h2>

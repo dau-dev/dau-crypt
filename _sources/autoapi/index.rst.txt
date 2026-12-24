@@ -8,7 +8,9 @@ This page contains auto-generated API reference documentation [#f1]_.
 
    /autoapi/test_all/index
    /autoapi/dau_crypt/index
+   /autoapi/test_sha256/index
    /autoapi/test_benches/index
+   /autoapi/dau_sha256_tb/index
    /autoapi/test_registry/index
 
 .. [#f1] Created with `sphinx-autoapi <https://github.com/readthedocs/sphinx-autoapi>`_
