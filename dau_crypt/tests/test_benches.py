@@ -16,8 +16,7 @@ load_config(["+dau-crypt=cores"])
 CORES = sorted(name for name in loaded_cores() if core_group(name) == "dau-crypt")
 
 
-@pytest.mark.parametrize("name", CORES)
-def test_core(tmp_path: Path, name: str) -> None:
+def _core(tmp_path: Path, name: str, parameters: dict[str, int] | None = None) -> None:
     cocotb_integration = pytest.importorskip("dau_sim.integrations.cocotb", reason="dau-sim cocotb integration not installed")
     definition = core(name)
     assert definition.bench is not None, name
@@ -36,4 +35,19 @@ def test_core(tmp_path: Path, name: str) -> None:
             "--output-split",
             "0",
         ),
+        parameters=parameters,
     )
+
+
+@pytest.mark.parametrize("name", CORES)
+def test_core(tmp_path: Path, name: str) -> None:
+    _core(tmp_path, name)
+
+
+@pytest.mark.parametrize(("key_words", "digest_words"), [(1, 1), (3, 2), (6, 4)])
+def test_sha256_shapes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, key_words: int, digest_words: int) -> None:
+    """The shortest key and digest, an odd middle shape, and the longest key
+    that pads into one block with the whole digest."""
+    monkeypatch.setenv("DAU_SHA256_KEY_WORDS", str(key_words))
+    monkeypatch.setenv("DAU_SHA256_DIGEST_WORDS", str(digest_words))
+    _core(tmp_path, "sha256", {"KEY_WORDS": key_words, "DIGEST_WORDS": digest_words})

@@ -1,7 +1,19 @@
 """This package's cores and tiles compose into dau-core's registry as the
-``dau-crypt`` group."""
+``dau-crypt`` group, and each core declares the parameters of its HDL."""
 
 from __future__ import annotations
+
+import re
+from importlib.util import find_spec
+
+import pytest
+
+from dau_crypt import sha256
+
+CORES = {"sha256": sha256}
+# cores with no synthesis point yet: they price no design until measured, and
+# this set only shrinks
+UNMEASURED = frozenset(CORES)
 
 
 def test_the_group_composes_from_the_installed_entry_point() -> None:
@@ -14,3 +26,23 @@ def test_the_group_composes_from_the_installed_entry_point() -> None:
 
     composed = compose_config(["+dau-crypt=cores"]).cfg
     assert OmegaConf.is_dict(composed["dau-crypt"]), composed["dau-crypt"]
+    assert set(CORES) == set(composed["dau-crypt"])
+
+
+@pytest.mark.parametrize("name", sorted(CORES))
+def test_the_cores_compose_under_this_packages_group(name: str) -> None:
+    from dau_core.config import load_config
+    from dau_core.registry import core_group, loaded_cores
+
+    load_config(["+dau-crypt=cores"])
+    definition = loaded_cores()[name]
+    assert core_group(name) == "dau-crypt"
+    assert definition.source_package == "dau_crypt.hdl"
+    assert definition.source_path().is_file()
+    golden = definition.golden_callable()
+    assert golden is getattr(CORES[name], golden.__name__)
+    assert definition.bench is not None and find_spec(definition.bench) is not None
+    if name in UNMEASURED:
+        assert definition.resources is None and definition.measured_from is None
+    source = definition.source_path().read_text()
+    assert set(re.findall(r"parameter\s+int\s+(\w+)", source)) == set(definition.parameters)
