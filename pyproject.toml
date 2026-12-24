@@ -157,6 +157,9 @@ section-order = [
 [tool.yardang]
 title = "dau crypt"
 root = "README.md"
-pages = []
+pages = [
+    "docs/src/how-to/add-a-core.md",
+    "docs/src/how-to/develop.md",
+]
 use-autoapi = true
 
