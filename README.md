@@ -13,6 +13,7 @@ dau-crypt holds cryptographic cores for dau and the tiles that put them behind p
 
 - `sha256` replaces a fixed-width key of up to 48 bytes in each row with the leading words of the key's SHA-256 digest. Its rounds are a 64-stage pipeline, and it takes a row every `max(KEY_WORDS, DIGEST_WORDS)` cycles. `dau_crypt.sha256` is its golden and the packing of keys and digests into stream words.
 - `hmac-sha256` replaces a fixed-width message of up to 48 bytes in each row with the leading words of its HMAC-SHA256 under a key fixed for the job. The host computes the key's two SHA-256 midstates once with `dau_crypt.hmac_sha256.hmac_sha256_midstates` and sets them on the core's `cfg_inner` and `cfg_outer` config ports. A row costs two compressions, one from each midstate, in two 64-stage pipelines, and the core takes a row every `max(KEY_WORDS, DIGEST_WORDS)` cycles. The midstates are held in configuration registers for the life of a job.
+- `dau_crypt.sha256_expression` and `dau_crypt.hmac_sha256_expression` compute the same bytes as the two cores on the host, as polars expressions over a binary or 64-bit integer column. Polars has no SHA-256 expression of its own.
 
 ## Documentation
 
@@ -21,8 +22,9 @@ The full documentation is at
 
 - **How-to guides**: [Add a core](docs/src/how-to/add-a-core.md) ·
   [Develop and contribute](docs/src/how-to/develop.md).
-- **Reference**: [Cores](docs/src/reference/cores.md) the group declares,
-  with their parameters and config ports.
+- **Reference**: [Cores and host expressions](docs/src/reference/cores.md):
+  the cores the group declares, with their parameters and config ports, and
+  the polars expressions that compute the same bytes on the host.
 
 ## Installation
 

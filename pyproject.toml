@@ -32,6 +32,7 @@ dependencies = [
     "dau-core>=0.23",
     # the search-path bridge that honours the hydra.lernaplugins entry point below
     "lerna>=2.0.4",
+    "polars>=2",
 ]
 
 [project.optional-dependencies]

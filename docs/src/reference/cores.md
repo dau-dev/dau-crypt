@@ -1,4 +1,4 @@
-# Cores
+# Cores and host expressions
 
 The cores in the `dau-crypt` group, declared in
 `dau_crypt/config/dau-crypt/cores.yaml`. Select the group with
@@ -57,3 +57,38 @@ the register window reads them back. Anyone who can read them can compute
 the HMAC of any message under the key. In a design that is not
 reconfigurable they are constants built into the bitstream. The core has no
 side-channel hardening.
+
+## Host expressions
+
+Polars has no SHA-256 expression, so `dau_crypt` provides two that compute
+on the host, with `hashlib` through `map_batches`, the bytes the cores
+compute:
+
+```python
+import polars as pl
+
+import dau_crypt
+
+frame = pl.DataFrame({"customer_id": [17, 42, None]})
+pseudonyms = frame.select(dau_crypt.hmac_sha256_expression(pl.col("customer_id"), b"secret key", key_words=1, digest_words=1))
+digests = frame.select(dau_crypt.sha256_expression(pl.col("customer_id"), key_words=1))
+```
+
+| Function                                                       | Core          |
+| -------------------------------------------------------------- | ------------- |
+| `sha256_expression(expr, key_words, digest_words=4)`           | `sha256`      |
+| `hmac_sha256_expression(expr, key, key_words, digest_words=4)` | `hmac-sha256` |
+
+A value of `expr` is one row: a binary value of exactly `8 * key_words`
+bytes, or, with `key_words` 1, a 64-bit integer as its eight little-endian
+bytes, which is the stream word the core reads. Any other length or type is
+an error. The result is a binary column of the leading `8 * digest_words`
+bytes of the digest, and a null stays null.
+
+The function given to `map_batches` is a `Sha256Digest` or a
+`HmacSha256Digest`, and polars keeps it in the query plan. Its `core`,
+`parameters` and `config` attributes give the core, the module parameters
+and the config port values that a design would place the core with. For
+HMAC the config values are the key's two midstates as 256-bit literals. The
+key is part of the expression, so it is also in any serialized plan. No tile
+maps these expressions onto the cores yet, so a query runs them on the host.
