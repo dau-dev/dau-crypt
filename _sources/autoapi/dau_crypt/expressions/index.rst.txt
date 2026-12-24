@@ -1,0 +1,119 @@
+dau_crypt.expressions
+=====================
+
+.. py:module:: dau_crypt.expressions
+
+.. autoapi-nested-parse::
+
+   SHA-256 and HMAC-SHA256 of a column as polars expressions.
+
+   Polars has no SHA-256 expression, so :func:`sha256_expression` and
+   :func:`hmac_sha256_expression` hash on the host with ``hashlib`` through
+   ``map_batches``, byte for byte what the ``sha256`` and ``hmac-sha256`` cores
+   compute. A value is a row's ``8 * key_words`` bytes: a binary value of
+   exactly that length, or, with ``key_words`` 1, a 64-bit integer as its eight
+   little-endian bytes, the stream word the core reads. The result is a binary
+   column of the digest's leading ``8 * digest_words`` bytes. A null stays
+   null.
+
+   The function ``map_batches`` runs is a :class:`Sha256Digest` or
+   :class:`HmacSha256Digest`, and it is kept in the query plan. It names the
+   core (``core``), the module parameters (``parameters``) and the config port
+   values (``config``) a design would place the core with, so a compiler that
+   finds one in a plan can put the hash on the card. An HMAC's key is part of
+   the expression, so it is in any serialized plan as well.
+
+
+
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_crypt.expressions.Sha256Digest
+   dau_crypt.expressions.HmacSha256Digest
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_crypt.expressions.sha256_expression
+   dau_crypt.expressions.hmac_sha256_expression
+
+
+Module Contents
+---------------
+
+.. py:class:: Sha256Digest
+
+   Bases: :py:obj:`_RowDigest`
+
+
+   The leading ``8 * digest_words`` bytes of each value's SHA-256, as the
+   ``sha256`` core computes them.
+
+
+   .. py:attribute:: core
+      :type:  ClassVar[str]
+      :value: 'sha256'
+
+
+
+   .. py:property:: config
+      :type: dict[str, str]
+
+
+      it has none.
+
+      :type: The core's config port values
+
+
+   .. py:method:: __call__(series: polars.Series) -> polars.Series
+
+
+.. py:class:: HmacSha256Digest
+
+   Bases: :py:obj:`_RowDigest`
+
+
+   The leading ``8 * digest_words`` bytes of each value's HMAC-SHA256
+   under ``key``, as the ``hmac-sha256`` core computes them.
+
+
+   .. py:attribute:: key
+      :type:  bytes
+
+
+   .. py:attribute:: core
+      :type:  ClassVar[str]
+      :value: 'hmac-sha256'
+
+
+
+   .. py:property:: config
+      :type: dict[str, str]
+
+
+      the key's two midstates, as the
+      sized literals a design binds them to.
+
+      :type: The core's config port values
+
+
+   .. py:method:: __call__(series: polars.Series) -> polars.Series
+
+
+.. py:function:: sha256_expression(expr: polars.Expr, key_words: int, digest_words: int = 4) -> polars.Expr
+
+   The leading ``8 * digest_words`` bytes of the SHA-256 of each value of
+   ``expr``, a row of ``key_words`` 64-bit words.
+
+
+.. py:function:: hmac_sha256_expression(expr: polars.Expr, key: bytes, key_words: int, digest_words: int = 4) -> polars.Expr
+
+   The leading ``8 * digest_words`` bytes of the HMAC-SHA256 under ``key``
+   of each value of ``expr``, a row of ``key_words`` 64-bit words.
+
+

@@ -29,8 +29,8 @@ make coverage   # the suite, with coverage
 python -m pytest -v -rs dau_crypt/tests/test_benches.py   # the cocotb benches
 ```
 
-`dau_crypt/tests/test_benches.py` builds and simulates the bench of each core
-in the `dau-crypt` group. It skips when Verilator is missing, so check the
+`dau_crypt/tests/test_benches.py` builds and simulates the bench of each
+operator core in the `dau-crypt` group. It skips when Verilator is missing, so check the
 summary for skips before you rely on a green run. CI runs it in its own job
 with Verilator installed.
 

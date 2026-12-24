@@ -88,6 +88,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../reference/cores.html">
+      <span class="fd-link-text">Cores and host expressions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <details class="fd-folder">
       <summary class="fd-folder-summary" title="Toggle section: API Reference">
         <a class="fd-link" href="../../../autoapi/index.html">
@@ -118,8 +123,18 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_crypt/expressions/index.html">
+      <span class="fd-link-text">dau_crypt.expressions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_crypt/hdl/index.html">
       <span class="fd-link-text">dau_crypt.hdl</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_crypt/hmac_sha256/index.html">
+      <span class="fd-link-text">dau_crypt.hmac_sha256</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -148,6 +163,21 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/test_registry/index.html">
       <span class="fd-link-text">test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/test_hmac_sha256/index.html">
+      <span class="fd-link-text">test_hmac_sha256</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/test_expressions/index.html">
+      <span class="fd-link-text">test_expressions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_hmac_sha256_tb/index.html">
+      <span class="fd-link-text">dau_hmac_sha256_tb</span>
     </a>
   </li>
 </ul>
@@ -259,9 +289,9 @@ elaboration.</p>
 </section>
 <section id="run-the-bench">
 <h2>5. Run the bench<a class="headerlink" href="#run-the-bench" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">dau_crypt/tests/test_benches.py</span></code> runs the bench of each core in the group,
-at the default parameters, so the new core needs no new test to be
-simulated:</p>
+<p><code class="docutils literal notranslate"><span class="pre">dau_crypt/tests/test_benches.py</span></code> runs the bench of each operator core in
+the group, at the default parameters and with the sources of the cores it
+depends on, so the new core needs no new test to be simulated:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-v<span class="w"> </span>-rs<span class="w"> </span>dau_crypt/tests/test_benches.py<span class="w"> </span>-k<span class="w"> </span>my-core
 </pre></div>
 </div>

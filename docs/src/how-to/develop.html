@@ -27,7 +27,7 @@
     <script src="../../../_static/js/custom.js?v=956e5d78"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" />
-    <link rel="next" title="API Reference" href="../../../autoapi/index.html" />
+    <link rel="next" title="Cores and host expressions" href="../reference/cores.html" />
     <link rel="prev" title="How to add a core" href="add-a-core.html" />
     <script>
       (function () {
@@ -88,6 +88,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../reference/cores.html">
+      <span class="fd-link-text">Cores and host expressions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <details class="fd-folder">
       <summary class="fd-folder-summary" title="Toggle section: API Reference">
         <a class="fd-link" href="../../../autoapi/index.html">
@@ -118,8 +123,18 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_crypt/expressions/index.html">
+      <span class="fd-link-text">dau_crypt.expressions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_crypt/hdl/index.html">
       <span class="fd-link-text">dau_crypt.hdl</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_crypt/hmac_sha256/index.html">
+      <span class="fd-link-text">dau_crypt.hmac_sha256</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -148,6 +163,21 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/test_registry/index.html">
       <span class="fd-link-text">test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/test_hmac_sha256/index.html">
+      <span class="fd-link-text">test_hmac_sha256</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/test_expressions/index.html">
+      <span class="fd-link-text">test_expressions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_hmac_sha256_tb/index.html">
+      <span class="fd-link-text">dau_hmac_sha256_tb</span>
     </a>
   </li>
 </ul>
@@ -220,8 +250,8 @@ make<span class="w"> </span>coverage<span class="w">   </span><span class="c1">#
 python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-v<span class="w"> </span>-rs<span class="w"> </span>dau_crypt/tests/test_benches.py<span class="w">   </span><span class="c1"># the cocotb benches</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">dau_crypt/tests/test_benches.py</span></code> builds and simulates the bench of each core
-in the <code class="docutils literal notranslate"><span class="pre">dau-crypt</span></code> group. It skips when Verilator is missing, so check the
+<p><code class="docutils literal notranslate"><span class="pre">dau_crypt/tests/test_benches.py</span></code> builds and simulates the bench of each
+operator core in the <code class="docutils literal notranslate"><span class="pre">dau-crypt</span></code> group. It skips when Verilator is missing, so check the
 summary for skips before you rely on a green run. CI runs it in its own job
 with Verilator installed.</p>
 <p>On pull requests and on <code class="docutils literal notranslate"><span class="pre">main</span></code>, CI installs <code class="docutils literal notranslate"><span class="pre">dau-core</span></code> from its <code class="docutils literal notranslate"><span class="pre">main</span></code>
@@ -261,10 +291,10 @@ for anything larger than a fix.</p>
       <span class="fd-pagination-title">How to add a core</span>
     </span>
   </a>
-  <a class="fd-pagination-card fd-pagination-next" href="../../../autoapi/index.html" title="Next: API Reference">
+  <a class="fd-pagination-card fd-pagination-next" href="../reference/cores.html" title="Next: Cores and host expressions">
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Next</span>
-      <span class="fd-pagination-title">API Reference</span>
+      <span class="fd-pagination-title">Cores and host expressions</span>
     </span>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m9 18 6-6-6-6"/></svg>
   </a>

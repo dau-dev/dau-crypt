@@ -87,6 +87,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="docs/src/reference/cores.html">
+      <span class="fd-link-text">Cores and host expressions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <details class="fd-folder">
       <summary class="fd-folder-summary" title="Toggle section: API Reference">
         <a class="fd-link" href="autoapi/index.html">
@@ -117,8 +122,18 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_crypt/expressions/index.html">
+      <span class="fd-link-text">dau_crypt.expressions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_crypt/hdl/index.html">
       <span class="fd-link-text">dau_crypt.hdl</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_crypt/hmac_sha256/index.html">
+      <span class="fd-link-text">dau_crypt.hmac_sha256</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -147,6 +162,21 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/test_registry/index.html">
       <span class="fd-link-text">test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_hmac_sha256/index.html">
+      <span class="fd-link-text">test_hmac_sha256</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_expressions/index.html">
+      <span class="fd-link-text">test_expressions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_hmac_sha256_tb/index.html">
+      <span class="fd-link-text">dau_hmac_sha256_tb</span>
     </a>
   </li>
 </ul>
@@ -203,6 +233,8 @@
 <p>dau-crypt holds cryptographic cores for dau and the tiles that put them behind polars expressions: digests, keyed hashes, checksums and ciphers over columns. They are declared in <code class="docutils literal notranslate"><span class="pre">dau_crypt/config/dau-crypt/cores.yaml</span></code>. Select the group with <code class="docutils literal notranslate"><span class="pre">+dau-crypt=cores</span></code> to compose them next to dau-core’s palette.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code> replaces a fixed-width key of up to 48 bytes in each row with the leading words of the key’s SHA-256 digest. Its rounds are a 64-stage pipeline, and it takes a row every <code class="docutils literal notranslate"><span class="pre">max(KEY_WORDS,</span> <span class="pre">DIGEST_WORDS)</span></code> cycles. <code class="docutils literal notranslate"><span class="pre">dau_crypt.sha256</span></code> is its golden and the packing of keys and digests into stream words.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code> replaces a fixed-width message of up to 48 bytes in each row with the leading words of its HMAC-SHA256 under a key fixed for the job. The host computes the key’s two SHA-256 midstates once with <code class="docutils literal notranslate"><span class="pre">dau_crypt.hmac_sha256.hmac_sha256_midstates</span></code> and sets them on the core’s <code class="docutils literal notranslate"><span class="pre">cfg_inner</span></code> and <code class="docutils literal notranslate"><span class="pre">cfg_outer</span></code> config ports. A row costs two compressions, one from each midstate, in two 64-stage pipelines, and the core takes a row every <code class="docutils literal notranslate"><span class="pre">max(KEY_WORDS,</span> <span class="pre">DIGEST_WORDS)</span></code> cycles. The midstates are held in configuration registers for the life of a job.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dau_crypt.sha256_expression</span></code> and <code class="docutils literal notranslate"><span class="pre">dau_crypt.hmac_sha256_expression</span></code> compute the same bytes as the two cores on the host, as polars expressions over a binary or 64-bit integer column. Polars has no SHA-256 expression of its own.</p></li>
 </ul>
 </section>
 <section id="documentation">
@@ -212,6 +244,9 @@
 <ul class="simple">
 <li><p><strong>How-to guides</strong>: <a class="reference internal" href="docs/src/how-to/add-a-core.html"><span class="std std-doc">Add a core</span></a> ·
 <a class="reference internal" href="docs/src/how-to/develop.html"><span class="std std-doc">Develop and contribute</span></a>.</p></li>
+<li><p><strong>Reference</strong>: <a class="reference internal" href="docs/src/reference/cores.html"><span class="std std-doc">Cores and host expressions</span></a>:
+the cores the group declares, with their parameters and config ports, and
+the polars expressions that compute the same bytes on the host.</p></li>
 </ul>
 </section>
 <section id="installation">

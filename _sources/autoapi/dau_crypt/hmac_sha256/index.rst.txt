@@ -1,0 +1,48 @@
+dau_crypt.hmac_sha256
+=====================
+
+.. py:module:: dau_crypt.hmac_sha256
+
+.. autoapi-nested-parse::
+
+   The ``hmac-sha256`` core's golden and the key's two midstates.
+
+   HMAC-SHA256 (RFC 2104) is ``SHA-256((K ^ opad) || SHA-256((K ^ ipad) || m))``
+   with the key ``K`` padded to one 64-byte block. The two key blocks are the
+   same for every row, so the host compresses each once and the core starts
+   each row from those two states: an inner compression over the padded
+   message, then an outer one over the padded inner digest.
+
+   A state is eight 32-bit words packed into one integer, ``H[i]`` at bits
+   ``32 * i``, which is how the core's ``cfg_inner`` and ``cfg_outer`` ports
+   read it. Rows are packed as for ``sha256`` (:mod:`dau_crypt.sha256`).
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_crypt.hmac_sha256.hmac_sha256_midstates
+   dau_crypt.hmac_sha256.hmac_sha256_digest
+
+
+Module Contents
+---------------
+
+.. py:function:: hmac_sha256_midstates(key: bytes) -> tuple[int, int]
+
+   The states after compressing the key's ipad block and its opad
+   block, packed for the core's ``cfg_inner`` and ``cfg_outer``. A key
+   longer than a block is hashed first, as RFC 2104 says.
+
+
+.. py:function:: hmac_sha256_digest(message: bytes, inner: int, outer: int, digest_words: int = 4) -> bytes
+
+   The leading ``8 * digest_words`` bytes of a message's HMAC-SHA256,
+   computed as the core computes it: from the key's midstates
+   (:func:`hmac_sha256_midstates`), one compression for the message and one
+   for the inner digest.
+
+

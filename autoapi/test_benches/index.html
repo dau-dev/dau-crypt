@@ -88,6 +88,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../docs/src/reference/cores.html">
+      <span class="fd-link-text">Cores and host expressions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <details class="fd-folder" open>
       <summary class="fd-folder-summary" title="Toggle section: API Reference">
         <a class="fd-link" href="../index.html">
@@ -118,8 +123,18 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_crypt/expressions/index.html">
+      <span class="fd-link-text">dau_crypt.expressions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_crypt/hdl/index.html">
       <span class="fd-link-text">dau_crypt.hdl</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_crypt/hmac_sha256/index.html">
+      <span class="fd-link-text">dau_crypt.hmac_sha256</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -148,6 +163,21 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../test_registry/index.html">
       <span class="fd-link-text">test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../test_hmac_sha256/index.html">
+      <span class="fd-link-text">test_hmac_sha256</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../test_expressions/index.html">
+      <span class="fd-link-text">test_expressions</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_hmac_sha256_tb/index.html">
+      <span class="fd-link-text">dau_hmac_sha256_tb</span>
     </a>
   </li>
 </ul>
@@ -198,6 +228,9 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_benches.test_sha256_shapes">test_sha256_shapes()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_benches.test_hmac_sha256_shapes">test_hmac_sha256_shapes()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -244,6 +277,9 @@ Verilator.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#test_benches.test_sha256_shapes" title="test_benches.test_sha256_shapes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sha256_shapes</span></code></a>(tmp_path, monkeypatch, key_words, ...) → None</p></td>
 <td><p>The shortest key and digest, an odd middle shape, and the longest key</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_benches.test_hmac_sha256_shapes" title="test_benches.test_hmac_sha256_shapes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_hmac_sha256_shapes</span></code></a>(tmp_path, monkeypatch, ...) → None</p></td>
+<td><p>Each digest width from one word to four, from the shortest message to</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -274,6 +310,13 @@ Verilator.</p>
 <span class="sig-prename descclassname"><span class="pre">test_benches.</span></span><span class="sig-name descname"><span class="pre">test_sha256_shapes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pytest.MonkeyPatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">digest_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_benches.test_sha256_shapes" title="Link to this definition">¶</a></dt>
 <dd><p>The shortest key and digest, an odd middle shape, and the longest key
 that pads into one block with the whole digest.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_benches.test_hmac_sha256_shapes">
+<span class="sig-prename descclassname"><span class="pre">test_benches.</span></span><span class="sig-name descname"><span class="pre">test_hmac_sha256_shapes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pytest.MonkeyPatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">digest_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_benches.test_hmac_sha256_shapes" title="Link to this definition">¶</a></dt>
+<dd><p>Each digest width from one word to four, from the shortest message to
+the longest that pads into one block.</p>
 </dd></dl>
 
 </section>
@@ -335,6 +378,9 @@ that pads into one block with the whole digest.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_benches.test_sha256_shapes">test_sha256_shapes()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_benches.test_hmac_sha256_shapes">test_hmac_sha256_shapes()</a>
   </li>
 </ul>
 

@@ -27,6 +27,7 @@ Functions
    test_benches._core
    test_benches.test_core
    test_benches.test_sha256_shapes
+   test_benches.test_hmac_sha256_shapes
 
 
 Module Contents
@@ -44,5 +45,11 @@ Module Contents
 
    The shortest key and digest, an odd middle shape, and the longest key
    that pads into one block with the whole digest.
+
+
+.. py:function:: test_hmac_sha256_shapes(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, key_words: int, digest_words: int) -> None
+
+   Each digest width from one word to four, from the shortest message to
+   the longest that pads into one block.
 
 

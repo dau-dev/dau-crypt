@@ -1,0 +1,140 @@
+dau_hmac_sha256_tb
+==================
+
+.. py:module:: dau_hmac_sha256_tb
+
+.. autoapi-nested-parse::
+
+   The cocotb bench for ``hmac-sha256``: every row against the golden, which
+   the unit tests check against ``hmac``, over edge and random messages under
+   keys shorter than, equal to and longer than a block, under backpressure on
+   both sides, batches back to back with the key changed between them, a torn
+   row closing out once the rows before it have left, and the declared rate.
+
+   The build's shape comes from ``DAU_HMAC_SHA256_KEY_WORDS`` and
+   ``DAU_HMAC_SHA256_DIGEST_WORDS``, the registry defaults when unset.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_hmac_sha256_tb._PARAMETERS
+   dau_hmac_sha256_tb._DEFAULTS
+   dau_hmac_sha256_tb.KEY_WORDS
+   dau_hmac_sha256_tb.DIGEST_WORDS
+   dau_hmac_sha256_tb.ERR_STREAM
+   dau_hmac_sha256_tb._RNG
+   dau_hmac_sha256_tb._MESSAGES
+   dau_hmac_sha256_tb._KEYS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_hmac_sha256_tb._message
+   dau_hmac_sha256_tb._use_key
+   dau_hmac_sha256_tb._expected
+   dau_hmac_sha256_tb._start
+   dau_hmac_sha256_tb._send
+   dau_hmac_sha256_tb._quiet
+   dau_hmac_sha256_tb._collect
+   dau_hmac_sha256_tb._hash
+   dau_hmac_sha256_tb.every_row_matches_the_golden_under_each_key
+   dau_hmac_sha256_tb.backpressure_on_both_sides
+   dau_hmac_sha256_tb.batches_follow_back_to_back
+   dau_hmac_sha256_tb.a_torn_row_reports_stream_and_recovers
+   dau_hmac_sha256_tb.constrained_random_batches_match_the_golden
+   dau_hmac_sha256_tb.sustained_ingest_meets_registry_floor
+
+
+Module Contents
+---------------
+
+.. py:data:: _PARAMETERS
+
+.. py:data:: _DEFAULTS
+
+.. py:data:: KEY_WORDS
+
+.. py:data:: DIGEST_WORDS
+
+.. py:data:: ERR_STREAM
+   :value: 2
+
+
+.. py:data:: _RNG
+
+.. py:function:: _message(rng: random.Random = _RNG) -> bytes
+
+.. py:data:: _MESSAGES
+
+.. py:data:: _KEYS
+
+.. py:function:: _use_key(dut, key: bytes) -> tuple[int, int]
+
+   Set the key's midstates on the config ports, between batches.
+
+
+.. py:function:: _expected(messages: collections.abc.Sequence[bytes], midstates: tuple[int, int]) -> list[bytes]
+
+.. py:function:: _start(dut) -> tuple[int, int]
+   :async:
+
+
+.. py:function:: _send(dut, words: collections.abc.Sequence[int], *, valid_pattern: collections.abc.Sequence[int] = (1, )) -> None
+   :async:
+
+
+.. py:function:: _quiet(dut, cycles: int = 8) -> None
+   :async:
+
+
+   Nothing follows a batch's last row: the downstream core closes it out.
+
+
+.. py:function:: _collect(dut, *, ready_pattern: collections.abc.Sequence[int] = (1, )) -> list[int]
+   :async:
+
+
+   Output words up to the one with output_last. A stalled beat must stay
+   asserted and unchanged until it fires.
+
+
+.. py:function:: _hash(dut, messages: collections.abc.Sequence[bytes], midstates: tuple[int, int], *, ready_pattern: collections.abc.Sequence[int] = (1, ), valid_pattern: collections.abc.Sequence[int] = (1, )) -> None
+   :async:
+
+
+.. py:function:: every_row_matches_the_golden_under_each_key(dut)
+   :async:
+
+
+.. py:function:: backpressure_on_both_sides(dut)
+   :async:
+
+
+.. py:function:: batches_follow_back_to_back(dut)
+   :async:
+
+
+   The next batch's rows enter behind the last row of the one before,
+   under the key set between them, and each batch ends on its own last
+   row.
+
+
+.. py:function:: a_torn_row_reports_stream_and_recovers(dut)
+   :async:
+
+
+.. py:function:: constrained_random_batches_match_the_golden(dut)
+   :async:
+
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+

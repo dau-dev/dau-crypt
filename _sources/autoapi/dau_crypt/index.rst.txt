@@ -11,7 +11,9 @@ Submodules
    :maxdepth: 1
 
    /autoapi/dau_crypt/config/index
+   /autoapi/dau_crypt/expressions/index
    /autoapi/dau_crypt/hdl/index
+   /autoapi/dau_crypt/hmac_sha256/index
    /autoapi/dau_crypt/sha256/index
 
 
@@ -23,10 +25,99 @@ Attributes
    dau_crypt.__version__
 
 
+Classes
+-------
+
+.. autoapisummary::
+
+   dau_crypt.HmacSha256Digest
+   dau_crypt.Sha256Digest
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_crypt.hmac_sha256_expression
+   dau_crypt.sha256_expression
+
+
 Package Contents
 ----------------
 
 .. py:data:: __version__
    :value: '0.0.0'
+
+
+.. py:class:: HmacSha256Digest
+
+   Bases: :py:obj:`_RowDigest`
+
+
+   The leading ``8 * digest_words`` bytes of each value's HMAC-SHA256
+   under ``key``, as the ``hmac-sha256`` core computes them.
+
+
+   .. py:attribute:: key
+      :type:  bytes
+
+
+   .. py:attribute:: core
+      :type:  ClassVar[str]
+      :value: 'hmac-sha256'
+
+
+
+   .. py:property:: config
+      :type: dict[str, str]
+
+
+      the key's two midstates, as the
+      sized literals a design binds them to.
+
+      :type: The core's config port values
+
+
+   .. py:method:: __call__(series: polars.Series) -> polars.Series
+
+
+.. py:class:: Sha256Digest
+
+   Bases: :py:obj:`_RowDigest`
+
+
+   The leading ``8 * digest_words`` bytes of each value's SHA-256, as the
+   ``sha256`` core computes them.
+
+
+   .. py:attribute:: core
+      :type:  ClassVar[str]
+      :value: 'sha256'
+
+
+
+   .. py:property:: config
+      :type: dict[str, str]
+
+
+      it has none.
+
+      :type: The core's config port values
+
+
+   .. py:method:: __call__(series: polars.Series) -> polars.Series
+
+
+.. py:function:: hmac_sha256_expression(expr: polars.Expr, key: bytes, key_words: int, digest_words: int = 4) -> polars.Expr
+
+   The leading ``8 * digest_words`` bytes of the HMAC-SHA256 under ``key``
+   of each value of ``expr``, a row of ``key_words`` 64-bit words.
+
+
+.. py:function:: sha256_expression(expr: polars.Expr, key_words: int, digest_words: int = 4) -> polars.Expr
+
+   The leading ``8 * digest_words`` bytes of the SHA-256 of each value of
+   ``expr``, a row of ``key_words`` 64-bit words.
 
 

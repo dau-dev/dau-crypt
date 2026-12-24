@@ -1,0 +1,26 @@
+test_hmac_sha256
+================
+
+.. py:module:: test_hmac_sha256
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_hmac_sha256.test_the_digest_from_midstates_matches_hmac
+   test_hmac_sha256.test_a_message_that_does_not_pad_into_one_block_is_refused
+
+
+Module Contents
+---------------
+
+.. py:function:: test_the_digest_from_midstates_matches_hmac(key_bytes: int, key_words: int) -> None
+
+   Keys shorter than, equal to and longer than a block, and messages at
+   each width a row allows.
+
+
+.. py:function:: test_a_message_that_does_not_pad_into_one_block_is_refused() -> None
+
