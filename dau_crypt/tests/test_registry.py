@@ -8,9 +8,12 @@ from importlib.util import find_spec
 
 import pytest
 
-from dau_crypt import sha256
+from dau_crypt import hmac_sha256, sha256
 
-CORES = {"sha256": sha256}
+CORES = {"sha256": sha256, "hmac-sha256": hmac_sha256}
+# the row stage the cores share: no golden or bench of its own, since each
+# core's bench simulates it
+SHARED = ("sha256-rows",)
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
 UNMEASURED = frozenset(CORES)
@@ -26,7 +29,7 @@ def test_the_group_composes_from_the_installed_entry_point() -> None:
 
     composed = compose_config(["+dau-crypt=cores"]).cfg
     assert OmegaConf.is_dict(composed["dau-crypt"]), composed["dau-crypt"]
-    assert set(CORES) == set(composed["dau-crypt"])
+    assert set(CORES) | set(SHARED) == set(composed["dau-crypt"])
 
 
 @pytest.mark.parametrize("name", sorted(CORES))
@@ -46,3 +49,18 @@ def test_the_cores_compose_under_this_packages_group(name: str) -> None:
         assert definition.resources is None and definition.measured_from is None
     source = definition.source_path().read_text()
     assert set(re.findall(r"parameter\s+int\s+(\w+)", source)) == set(definition.parameters)
+
+
+def test_the_cores_share_one_row_stage() -> None:
+    from dau_core.config import load_config
+    from dau_core.registry import core_group, loaded_cores
+
+    load_config(["+dau-crypt=cores"])
+    cores = loaded_cores()
+    for name in SHARED:
+        assert core_group(name) == "dau-crypt"
+        assert cores[name].source_path().is_file()
+        source = cores[name].source_path().read_text()
+        assert set(re.findall(r"parameter\s+int\s+(\w+)", source)) == set(cores[name].parameters)
+    for name in CORES:
+        assert cores[name].depends == SHARED

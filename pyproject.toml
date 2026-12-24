@@ -160,6 +160,7 @@ root = "README.md"
 pages = [
     "docs/src/how-to/add-a-core.md",
     "docs/src/how-to/develop.md",
+    "docs/src/reference/cores.md",
 ]
 use-autoapi = true
 
