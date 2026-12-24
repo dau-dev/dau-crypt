@@ -62,9 +62,9 @@ elaboration.
 
 ## 5. Run the bench
 
-`dau_crypt/tests/test_benches.py` runs the bench of each core in the group,
-at the default parameters, so the new core needs no new test to be
-simulated:
+`dau_crypt/tests/test_benches.py` runs the bench of each operator core in
+the group, at the default parameters and with the sources of the cores it
+depends on, so the new core needs no new test to be simulated:
 
 ```bash
 python -m pytest -v -rs dau_crypt/tests/test_benches.py -k my-core

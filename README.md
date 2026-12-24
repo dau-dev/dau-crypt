@@ -12,6 +12,7 @@ Cryptographic cores and software for dau: hashes, keyed hashes, checksums and ci
 dau-crypt holds cryptographic cores for dau and the tiles that put them behind polars expressions: digests, keyed hashes, checksums and ciphers over columns. They are declared in `dau_crypt/config/dau-crypt/cores.yaml`. Select the group with `+dau-crypt=cores` to compose them next to dau-core's palette.
 
 - `sha256` replaces a fixed-width key of up to 48 bytes in each row with the leading words of the key's SHA-256 digest. Its rounds are a 64-stage pipeline, and it takes a row every `max(KEY_WORDS, DIGEST_WORDS)` cycles. `dau_crypt.sha256` is its golden and the packing of keys and digests into stream words.
+- `hmac-sha256` replaces a fixed-width message of up to 48 bytes in each row with the leading words of its HMAC-SHA256 under a key fixed for the job. The host computes the key's two SHA-256 midstates once with `dau_crypt.hmac_sha256.hmac_sha256_midstates` and sets them on the core's `cfg_inner` and `cfg_outer` config ports. A row costs two compressions, one from each midstate, in two 64-stage pipelines, and the core takes a row every `max(KEY_WORDS, DIGEST_WORDS)` cycles. The midstates are held in configuration registers for the life of a job.
 
 ## Documentation
 
@@ -20,6 +21,8 @@ The full documentation is at
 
 - **How-to guides**: [Add a core](docs/src/how-to/add-a-core.md) ·
   [Develop and contribute](docs/src/how-to/develop.md).
+- **Reference**: [Cores](docs/src/reference/cores.md) the group declares,
+  with their parameters and config ports.
 
 ## Installation
 

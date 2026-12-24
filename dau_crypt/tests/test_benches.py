@@ -7,13 +7,15 @@ from pathlib import Path
 
 import pytest
 from dau_core.config import load_config
-from dau_core.registry import core, core_group, loaded_cores
+from dau_core.cores import CoreKind
+from dau_core.registry import core, core_group, loaded_cores, sources_for
 from dau_sim.integrations.verilator import find_verilator
 
 pytestmark = pytest.mark.skipif(find_verilator() is None, reason="verilator not found")
 
 load_config(["+dau-crypt=cores"])
-CORES = sorted(name for name in loaded_cores() if core_group(name) == "dau-crypt")
+# the operators: the row stage they share is simulated inside each
+CORES = sorted(name for name, definition in loaded_cores().items() if core_group(name) == "dau-crypt" and definition.kind is CoreKind.OPERATOR)
 
 
 def _core(tmp_path: Path, name: str, parameters: dict[str, int] | None = None) -> None:
@@ -21,7 +23,7 @@ def _core(tmp_path: Path, name: str, parameters: dict[str, int] | None = None) -
     definition = core(name)
     assert definition.bench is not None, name
     cocotb_integration.run_cocotb_testbench(
-        sources=(definition.source_path(),),
+        sources=sources_for(name),
         hdl_toplevel=definition.module,
         test_module=definition.bench,
         build_dir=tmp_path / definition.module,
@@ -51,3 +53,12 @@ def test_sha256_shapes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, key_word
     monkeypatch.setenv("DAU_SHA256_KEY_WORDS", str(key_words))
     monkeypatch.setenv("DAU_SHA256_DIGEST_WORDS", str(digest_words))
     _core(tmp_path, "sha256", {"KEY_WORDS": key_words, "DIGEST_WORDS": digest_words})
+
+
+@pytest.mark.parametrize(("key_words", "digest_words"), [(1, 1), (3, 2), (5, 3), (6, 4)])
+def test_hmac_sha256_shapes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, key_words: int, digest_words: int) -> None:
+    """Each digest width from one word to four, from the shortest message to
+    the longest that pads into one block."""
+    monkeypatch.setenv("DAU_HMAC_SHA256_KEY_WORDS", str(key_words))
+    monkeypatch.setenv("DAU_HMAC_SHA256_DIGEST_WORDS", str(digest_words))
+    _core(tmp_path, "hmac-sha256", {"KEY_WORDS": key_words, "DIGEST_WORDS": digest_words})
