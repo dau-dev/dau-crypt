@@ -1,0 +1,38 @@
+test_benches
+============
+
+.. py:module:: test_benches
+
+.. autoapi-nested-parse::
+
+   Each of this package's cores against its golden in its cocotb bench, on
+   Verilator.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_benches.pytestmark
+   test_benches.CORES
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_benches.test_core
+
+
+Module Contents
+---------------
+
+.. py:data:: pytestmark
+
+.. py:data:: CORES
+
+.. py:function:: test_core(tmp_path: pathlib.Path, name: str) -> None
+

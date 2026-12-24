@@ -1,0 +1,31 @@
+test_registry
+=============
+
+.. py:module:: test_registry
+
+.. autoapi-nested-parse::
+
+   This package's cores and tiles compose into dau-core's registry as the
+   ``dau-crypt`` group.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_registry.test_the_group_composes_from_the_installed_entry_point
+
+
+Module Contents
+---------------
+
+.. py:function:: test_the_group_composes_from_the_installed_entry_point() -> None
+
+   The ``hydra.lernaplugins`` entry point puts the group on the search
+   path, and hydra honours it only when lerna is installed. Without it
+   ``+dau-crypt=cores`` composes to the plain string ``cores`` and loads
+   nothing.
+
+

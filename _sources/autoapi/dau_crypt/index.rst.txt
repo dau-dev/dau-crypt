@@ -1,0 +1,31 @@
+dau_crypt
+=========
+
+.. py:module:: dau_crypt
+
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/dau_crypt/config/index
+   /autoapi/dau_crypt/hdl/index
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_crypt.__version__
+
+
+Package Contents
+----------------
+
+.. py:data:: __version__
+   :value: '0.0.0'
+
+
