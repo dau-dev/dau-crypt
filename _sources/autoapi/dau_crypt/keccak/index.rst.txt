@@ -1,0 +1,66 @@
+dau_crypt.keccak
+================
+
+.. py:module:: dau_crypt.keccak
+
+.. autoapi-nested-parse::
+
+   The goldens of the ``keccak256`` and ``sha3-256`` cores.
+
+   Keccak-256 and SHA3-256 (FIPS 202) absorb a message into the 1,600-bit
+   Keccak state at a rate of 136 bytes and squeeze 32 bytes out. They differ
+   only in the byte that starts the padding: 0x01 for Keccak-256, the hash
+   Ethereum uses, and 0x06 for SHA3-256. A key of at most 135 bytes pads into
+   one block, so a digest costs one Keccak-f[1600] permutation.
+
+   Rows are packed as for ``sha256`` (:mod:`dau_crypt.sha256`). The state's
+   lanes are little-endian 64-bit words, so stream word ``i`` of a row is lane
+   ``i`` of the absorbed state and digest word ``i`` is lane ``i`` of the
+   permuted one.
+
+   ``hashlib`` computes SHA3-256. It has no Keccak-256, so
+   :func:`keccak256_digest` runs the permutation in Python, and the tests check
+   that permutation against ``hashlib`` through SHA3-256.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_crypt.keccak.KECCAK256_PAD
+   dau_crypt.keccak.SHA3_256_PAD
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_crypt.keccak.keccak256_digest
+   dau_crypt.keccak.sha3_256_digest
+
+
+Module Contents
+---------------
+
+.. py:data:: KECCAK256_PAD
+   :value: 1
+
+
+.. py:data:: SHA3_256_PAD
+   :value: 6
+
+
+.. py:function:: keccak256_digest(key: bytes, digest_words: int = 4) -> bytes
+
+   The leading ``8 * digest_words`` bytes of ``Keccak-256(key)``, for a
+   key of at most 135 bytes.
+
+
+.. py:function:: sha3_256_digest(key: bytes, digest_words: int = 4) -> bytes
+
+   The leading ``8 * digest_words`` bytes of ``SHA3-256(key)``.
+
+

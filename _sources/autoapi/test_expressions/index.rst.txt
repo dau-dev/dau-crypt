@@ -19,7 +19,9 @@ Functions
 
    test_expressions._frame
    test_expressions.test_the_sha256_expression_matches_the_golden
+   test_expressions.test_the_sha256_two_block_expression_matches_the_golden
    test_expressions.test_the_hmac_sha256_expression_matches_the_golden
+   test_expressions.test_the_keccak_expressions_match_the_goldens
    test_expressions.test_a_64_bit_integer_is_the_word_the_core_reads
    test_expressions.test_a_value_that_is_not_one_row_is_refused
    test_expressions.test_the_function_in_the_plan_names_its_core
@@ -34,7 +36,11 @@ Module Contents
 
 .. py:function:: test_the_sha256_expression_matches_the_golden(key_words: int, digest_words: int) -> None
 
+.. py:function:: test_the_sha256_two_block_expression_matches_the_golden(key_words: int) -> None
+
 .. py:function:: test_the_hmac_sha256_expression_matches_the_golden(key: bytes, key_words: int, digest_words: int) -> None
+
+.. py:function:: test_the_keccak_expressions_match_the_goldens(expression, golden, key_words: int, digest_words: int) -> None
 
 .. py:function:: test_a_64_bit_integer_is_the_word_the_core_reads() -> None
 

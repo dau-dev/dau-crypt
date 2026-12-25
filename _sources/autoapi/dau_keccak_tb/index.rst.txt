@@ -1,0 +1,136 @@
+dau_keccak_tb
+=============
+
+.. py:module:: dau_keccak_tb
+
+.. autoapi-nested-parse::
+
+   The cocotb bench for ``keccak256`` and ``sha3-256``: every row against the
+   core's golden over edge and random keys, under backpressure on both sides,
+   batches back to back, a torn row closing out once the rows before it have
+   left, and the declared rate. The core under test is the one whose module is
+   the toplevel.
+
+   The build's shape comes from ``DAU_KECCAK_KEY_WORDS`` and
+   ``DAU_KECCAK_DIGEST_WORDS``, the registry defaults when unset.
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   dau_keccak_tb._PARAMETERS
+   dau_keccak_tb._DEFAULTS
+   dau_keccak_tb.KEY_WORDS
+   dau_keccak_tb.DIGEST_WORDS
+   dau_keccak_tb.ERR_STREAM
+   dau_keccak_tb._RNG
+   dau_keccak_tb._KEYS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_keccak_tb._core_name
+   dau_keccak_tb._expected
+   dau_keccak_tb._key
+   dau_keccak_tb._start
+   dau_keccak_tb._send
+   dau_keccak_tb._quiet
+   dau_keccak_tb._collect
+   dau_keccak_tb._hash
+   dau_keccak_tb.every_row_matches_the_golden
+   dau_keccak_tb.backpressure_on_both_sides
+   dau_keccak_tb.batches_follow_back_to_back
+   dau_keccak_tb.a_torn_row_reports_stream_and_recovers
+   dau_keccak_tb.constrained_random_batches_match_the_golden
+   dau_keccak_tb.sustained_ingest_meets_registry_floor
+
+
+Module Contents
+---------------
+
+.. py:data:: _PARAMETERS
+
+.. py:data:: _DEFAULTS
+
+.. py:data:: KEY_WORDS
+
+.. py:data:: DIGEST_WORDS
+
+.. py:data:: ERR_STREAM
+   :value: 2
+
+
+.. py:data:: _RNG
+
+.. py:function:: _core_name(dut) -> str
+
+   The registry name of the core whose module is the toplevel.
+
+
+.. py:function:: _expected(dut, keys: collections.abc.Sequence[bytes]) -> list[bytes]
+
+.. py:function:: _key(rng: random.Random = _RNG) -> bytes
+
+.. py:data:: _KEYS
+
+.. py:function:: _start(dut) -> None
+   :async:
+
+
+.. py:function:: _send(dut, words: collections.abc.Sequence[int], *, valid_pattern: collections.abc.Sequence[int] = (1, )) -> None
+   :async:
+
+
+.. py:function:: _quiet(dut, cycles: int = 8) -> None
+   :async:
+
+
+   Nothing follows a batch's last row: the downstream core closes it out.
+
+
+.. py:function:: _collect(dut, *, ready_pattern: collections.abc.Sequence[int] = (1, )) -> list[int]
+   :async:
+
+
+   Output words up to the one carrying output_last. A stalled beat must
+   stay asserted and unchanged until it fires.
+
+
+.. py:function:: _hash(dut, keys: collections.abc.Sequence[bytes], *, ready_pattern: collections.abc.Sequence[int] = (1, ), valid_pattern: collections.abc.Sequence[int] = (1, )) -> None
+   :async:
+
+
+.. py:function:: every_row_matches_the_golden(dut)
+   :async:
+
+
+.. py:function:: backpressure_on_both_sides(dut)
+   :async:
+
+
+.. py:function:: batches_follow_back_to_back(dut)
+   :async:
+
+
+   The next batch's rows enter behind the last row of the one before,
+   and each batch ends on its own last row.
+
+
+.. py:function:: a_torn_row_reports_stream_and_recovers(dut)
+   :async:
+
+
+.. py:function:: constrained_random_batches_match_the_golden(dut)
+   :async:
+
+
+.. py:function:: sustained_ingest_meets_registry_floor(dut)
+   :async:
+
+

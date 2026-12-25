@@ -1,0 +1,46 @@
+test_keccak
+===========
+
+.. py:module:: test_keccak
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_keccak.KECCAK256_VECTORS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_keccak.test_keccak256_matches_published_digests
+   test_keccak.test_the_permutation_matches_hashlib_through_sha3_256
+   test_keccak.test_a_row_is_the_lanes_the_core_absorbs
+   test_keccak.test_a_key_that_does_not_pad_into_one_block_is_refused
+
+
+Module Contents
+---------------
+
+.. py:data:: KECCAK256_VECTORS
+
+.. py:function:: test_keccak256_matches_published_digests(key: bytes, digest: str) -> None
+
+.. py:function:: test_the_permutation_matches_hashlib_through_sha3_256() -> None
+
+   The Python permutation with SHA3-256's padding byte gives hashlib's
+   SHA3-256, at every length that pads into one block.
+
+
+.. py:function:: test_a_row_is_the_lanes_the_core_absorbs(key_words: int) -> None
+
+   Stream word i of a row is lane i of the absorbed state, so the goldens
+   hash the row's bytes as they are.
+
+
+.. py:function:: test_a_key_that_does_not_pad_into_one_block_is_refused() -> None
+

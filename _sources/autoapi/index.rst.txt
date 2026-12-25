@@ -8,12 +8,15 @@ This page contains auto-generated API reference documentation [#f1]_.
 
    /autoapi/test_all/index
    /autoapi/dau_crypt/index
+   /autoapi/test_keccak/index
    /autoapi/test_sha256/index
    /autoapi/test_benches/index
    /autoapi/dau_sha256_tb/index
+   /autoapi/dau_keccak_tb/index
    /autoapi/test_registry/index
    /autoapi/test_hmac_sha256/index
    /autoapi/test_expressions/index
    /autoapi/dau_hmac_sha256_tb/index
+   /autoapi/dau_sha256_two_block_tb/index
 
 .. [#f1] Created with `sphinx-autoapi <https://github.com/readthedocs/sphinx-autoapi>`_

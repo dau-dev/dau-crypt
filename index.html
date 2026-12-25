@@ -137,12 +137,22 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_crypt/keccak/index.html">
+      <span class="fd-link-text">dau_crypt.keccak</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_crypt/sha256/index.html">
       <span class="fd-link-text">dau_crypt.sha256</span>
     </a>
   </li>
 </ul>
     </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_keccak/index.html">
+      <span class="fd-link-text">test_keccak</span>
+    </a>
   </li>
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/test_sha256/index.html">
@@ -157,6 +167,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_sha256_tb/index.html">
       <span class="fd-link-text">dau_sha256_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_keccak_tb/index.html">
+      <span class="fd-link-text">dau_keccak_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -177,6 +192,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_hmac_sha256_tb/index.html">
       <span class="fd-link-text">dau_hmac_sha256_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_sha256_two_block_tb/index.html">
+      <span class="fd-link-text">dau_sha256_two_block_tb</span>
     </a>
   </li>
 </ul>
@@ -233,8 +253,10 @@
 <p>dau-crypt holds cryptographic cores for dau and the tiles that put them behind polars expressions: digests, keyed hashes, checksums and ciphers over columns. They are declared in <code class="docutils literal notranslate"><span class="pre">dau_crypt/config/dau-crypt/cores.yaml</span></code>. Select the group with <code class="docutils literal notranslate"><span class="pre">+dau-crypt=cores</span></code> to compose them next to dau-core’s palette.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code> replaces a fixed-width key of up to 48 bytes in each row with the leading words of the key’s SHA-256 digest. Its rounds are a 64-stage pipeline, and it takes a row every <code class="docutils literal notranslate"><span class="pre">max(KEY_WORDS,</span> <span class="pre">DIGEST_WORDS)</span></code> cycles. <code class="docutils literal notranslate"><span class="pre">dau_crypt.sha256</span></code> is its golden and the packing of keys and digests into stream words.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sha256-two-block</span></code> replaces a fixed-width key of 56 to 112 bytes in each row with the leading words of the key’s SHA-256 digest. A row costs two compressions, both in one 64-stage pipeline that a row goes through twice, and the core takes a row every <code class="docutils literal notranslate"><span class="pre">max(KEY_WORDS,</span> <span class="pre">DIGEST_WORDS)</span></code> cycles.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code> replaces a fixed-width message of up to 48 bytes in each row with the leading words of its HMAC-SHA256 under a key fixed for the job. The host computes the key’s two SHA-256 midstates once with <code class="docutils literal notranslate"><span class="pre">dau_crypt.hmac_sha256.hmac_sha256_midstates</span></code> and sets them on the core’s <code class="docutils literal notranslate"><span class="pre">cfg_inner</span></code> and <code class="docutils literal notranslate"><span class="pre">cfg_outer</span></code> config ports. A row costs two compressions, one from each midstate, in two 64-stage pipelines, and the core takes a row every <code class="docutils literal notranslate"><span class="pre">max(KEY_WORDS,</span> <span class="pre">DIGEST_WORDS)</span></code> cycles. The midstates are held in configuration registers for the life of a job.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">dau_crypt.sha256_expression</span></code> and <code class="docutils literal notranslate"><span class="pre">dau_crypt.hmac_sha256_expression</span></code> compute the same bytes as the two cores on the host, as polars expressions over a binary or 64-bit integer column. Polars has no SHA-256 expression of its own.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">keccak256</span></code> and <code class="docutils literal notranslate"><span class="pre">sha3-256</span></code> replace a fixed-width key of up to 128 bytes in each row with the leading words of its Keccak-256 (the Ethereum padding) or SHA3-256 digest. A row costs one Keccak-f[1600] permutation. The 24 rounds run in a ring of 8 round units that a row goes round 3 times, and the cores take a row every <code class="docutils literal notranslate"><span class="pre">max(KEY_WORDS,</span> <span class="pre">DIGEST_WORDS,</span> <span class="pre">3)</span></code> cycles. <code class="docutils literal notranslate"><span class="pre">dau_crypt.keccak</span></code> holds their goldens.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dau_crypt.sha256_expression</span></code>, <code class="docutils literal notranslate"><span class="pre">dau_crypt.sha256_two_block_expression</span></code>, <code class="docutils literal notranslate"><span class="pre">dau_crypt.hmac_sha256_expression</span></code>, <code class="docutils literal notranslate"><span class="pre">dau_crypt.keccak256_expression</span></code> and <code class="docutils literal notranslate"><span class="pre">dau_crypt.sha3_256_expression</span></code> compute the same bytes as the cores on the host, as polars expressions over a binary or 64-bit integer column. Polars has no digest expressions of its own.</p></li>
 </ul>
 </section>
 <section id="documentation">

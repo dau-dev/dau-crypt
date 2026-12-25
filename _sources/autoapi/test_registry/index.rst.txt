@@ -17,6 +17,7 @@ Attributes
 
    test_registry.CORES
    test_registry.SHARED
+   test_registry.DEPENDS
    test_registry.UNMEASURED
 
 
@@ -27,7 +28,7 @@ Functions
 
    test_registry.test_the_group_composes_from_the_installed_entry_point
    test_registry.test_the_cores_compose_under_this_packages_group
-   test_registry.test_the_cores_share_one_row_stage
+   test_registry.test_the_cores_share_their_row_stages
 
 
 Module Contents
@@ -36,11 +37,10 @@ Module Contents
 .. py:data:: CORES
 
 .. py:data:: SHARED
-   :value: ('sha256-rows',)
 
+.. py:data:: DEPENDS
 
 .. py:data:: UNMEASURED
-   :type:  frozenset[str]
 
 .. py:function:: test_the_group_composes_from_the_installed_entry_point() -> None
 
@@ -52,5 +52,5 @@ Module Contents
 
 .. py:function:: test_the_cores_compose_under_this_packages_group(name: str) -> None
 
-.. py:function:: test_the_cores_share_one_row_stage() -> None
+.. py:function:: test_the_cores_share_their_row_stages() -> None
 

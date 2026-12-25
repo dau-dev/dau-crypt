@@ -542,12 +542,22 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_crypt/keccak/index.html">
+      <span class="fd-link-text">dau_crypt.keccak</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_crypt/sha256/index.html">
       <span class="fd-link-text">dau_crypt.sha256</span>
     </a>
   </li>
 </ul>
     </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/test_keccak/index.html">
+      <span class="fd-link-text">test_keccak</span>
+    </a>
   </li>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/test_sha256/index.html">
@@ -562,6 +572,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_sha256_tb/index.html">
       <span class="fd-link-text">dau_sha256_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_keccak_tb/index.html">
+      <span class="fd-link-text">dau_keccak_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -582,6 +597,11 @@ window.runMermaid = runMermaid;</script>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_hmac_sha256_tb/index.html">
       <span class="fd-link-text">dau_hmac_sha256_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_sha256_two_block_tb/index.html">
+      <span class="fd-link-text">dau_sha256_two_block_tb</span>
     </a>
   </li>
 </ul>
@@ -617,19 +637,25 @@ window.runMermaid = runMermaid;</script>
 </nav>
       <div class="fd-prose">
   <h1>Source code for dau_crypt.expressions</h1><div class="highlight"><pre>
-<span></span><span class="sd">"""SHA-256 and HMAC-SHA256 of a column as polars expressions.</span>
+<span></span><span class="sd">"""SHA-256, HMAC-SHA256, Keccak-256 and SHA3-256 of a column as polars</span>
+<span class="sd">expressions.</span>
 
-<span class="sd">Polars has no SHA-256 expression, so :func:`sha256_expression` and</span>
-<span class="sd">:func:`hmac_sha256_expression` hash on the host with ``hashlib`` through</span>
-<span class="sd">``map_batches``, byte for byte what the ``sha256`` and ``hmac-sha256`` cores</span>
-<span class="sd">compute. A value is a row's ``8 * key_words`` bytes: a binary value of</span>
+<span class="sd">Polars has no digest expressions, so :func:`sha256_expression`,</span>
+<span class="sd">:func:`sha256_two_block_expression`, :func:`hmac_sha256_expression`,</span>
+<span class="sd">:func:`keccak256_expression` and :func:`sha3_256_expression` hash on the</span>
+<span class="sd">host through ``map_batches``, byte for byte what the ``sha256``,</span>
+<span class="sd">``sha256-two-block``, ``hmac-sha256``, ``keccak256`` and ``sha3-256`` cores</span>
+<span class="sd">compute. All but Keccak-256 use ``hashlib``. It has no Keccak-256, so</span>
+<span class="sd">:func:`keccak256_expression` runs the permutation in Python, which is far</span>
+<span class="sd">slower. A value is a row's ``8 * key_words`` bytes: a binary value of</span>
 <span class="sd">exactly that length, or, with ``key_words`` 1, a 64-bit integer as its eight</span>
 <span class="sd">little-endian bytes, the stream word the core reads. The result is a binary</span>
 <span class="sd">column of the digest's leading ``8 * digest_words`` bytes. A null stays</span>
 <span class="sd">null.</span>
 
-<span class="sd">The function ``map_batches`` runs is a :class:`Sha256Digest` or</span>
-<span class="sd">:class:`HmacSha256Digest`, and it is kept in the query plan. It names the</span>
+<span class="sd">The function ``map_batches`` runs is a :class:`Sha256Digest`,</span>
+<span class="sd">:class:`Sha256TwoBlockDigest`, :class:`HmacSha256Digest`, :class:`Keccak256Digest` or</span>
+<span class="sd">:class:`Sha3_256Digest`, and it is kept in the query plan. It names the</span>
 <span class="sd">core (``core``), the module parameters (``parameters``) and the config port</span>
 <span class="sd">values (``config``) a design would place the core with, so a compiler that</span>
 <span class="sd">finds one in a plan can put the hash on the card. An HMAC's key is part of</span>
@@ -647,9 +673,21 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">dau_crypt.hmac_sha256</span><span class="w"> </span><span class="kn">import</span> <span class="n">hmac_sha256_midstates</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dau_crypt.keccak</span><span class="w"> </span><span class="kn">import</span> <span class="n">keccak256_digest</span><span class="p">,</span> <span class="n">sha3_256_digest</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dau_crypt.sha256</span><span class="w"> </span><span class="kn">import</span> <span class="n">sha256_digest</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"HmacSha256Digest"</span><span class="p">,</span> <span class="s2">"Sha256Digest"</span><span class="p">,</span> <span class="s2">"hmac_sha256_expression"</span><span class="p">,</span> <span class="s2">"sha256_expression"</span><span class="p">)</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"HmacSha256Digest"</span><span class="p">,</span>
+    <span class="s2">"Keccak256Digest"</span><span class="p">,</span>
+    <span class="s2">"Sha3_256Digest"</span><span class="p">,</span>
+    <span class="s2">"Sha256Digest"</span><span class="p">,</span>
+    <span class="s2">"Sha256TwoBlockDigest"</span><span class="p">,</span>
+    <span class="s2">"hmac_sha256_expression"</span><span class="p">,</span>
+    <span class="s2">"keccak256_expression"</span><span class="p">,</span>
+    <span class="s2">"sha3_256_expression"</span><span class="p">,</span>
+    <span class="s2">"sha256_expression"</span><span class="p">,</span>
+    <span class="s2">"sha256_two_block_expression"</span><span class="p">,</span>
+<span class="p">)</span>
 
 <span class="n">_UINT64</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="mi">64</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
 
@@ -674,10 +712,14 @@ window.runMermaid = runMermaid;</script>
 <span class="k">class</span><span class="w"> </span><span class="nc">_RowDigest</span><span class="p">:</span>
     <span class="n">key_words</span><span class="p">:</span> <span class="nb">int</span>
     <span class="n">digest_words</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span>
+    <span class="n">core</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+    <span class="c1"># the rows the core pads into its blocks</span>
+    <span class="n">min_key_words</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="n">max_key_words</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">6</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">key_words</span> <span class="o">&lt;=</span> <span class="mi">6</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"key_words must be in [1, 6]: a longer row does not pad into one block, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">key_words</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">min_key_words</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">key_words</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_key_words</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"key_words must be in [</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">min_key_words</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">max_key_words</span><span class="si">}</span><span class="s2">] for </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">core</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">key_words</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">digest_words</span> <span class="o">&lt;=</span> <span class="mi">4</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"digest_words must be in [1, 4], got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">digest_words</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
@@ -707,6 +749,20 @@ window.runMermaid = runMermaid;</script>
         <span class="n">digests</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span> <span class="k">if</span> <span class="n">row</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">sha256_digest</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">digest_words</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">_rows</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">key_words</span><span class="p">)]</span>
         <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">digests</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">Binary</span><span class="p">)</span></div>
 </div>
+
+
+
+<div class="viewcode-block" id="Sha256TwoBlockDigest">
+<a class="viewcode-back" href="../../autoapi/dau_crypt/index.html#dau_crypt.expressions.Sha256TwoBlockDigest">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Sha256TwoBlockDigest</span><span class="p">(</span><span class="n">Sha256Digest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The leading ``8 * digest_words`` bytes of each value's SHA-256, for</span>
+<span class="sd">    rows of 56 to 112 bytes, as the ``sha256-two-block`` core computes</span>
+<span class="sd">    them."""</span>
+
+    <span class="n">core</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"sha256-two-block"</span>
+    <span class="n">min_key_words</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">7</span>
+    <span class="n">max_key_words</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">14</span></div>
 
 
 
@@ -744,6 +800,54 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<div class="viewcode-block" id="Keccak256Digest">
+<a class="viewcode-back" href="../../autoapi/dau_crypt/index.html#dau_crypt.expressions.Keccak256Digest">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Keccak256Digest</span><span class="p">(</span><span class="n">_RowDigest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The leading ``8 * digest_words`` bytes of each value's Keccak-256, as</span>
+<span class="sd">    the ``keccak256`` core computes them."""</span>
+
+    <span class="n">core</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"keccak256"</span>
+    <span class="n">max_key_words</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">16</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">config</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The core's config port values: it has none."""</span>
+        <span class="k">return</span> <span class="p">{}</span>
+
+<div class="viewcode-block" id="Keccak256Digest.__call__">
+<a class="viewcode-back" href="../../autoapi/dau_crypt/index.html#dau_crypt.expressions.Keccak256Digest.__call__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">series</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
+        <span class="n">digests</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span> <span class="k">if</span> <span class="n">row</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">keccak256_digest</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">digest_words</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">_rows</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">key_words</span><span class="p">)]</span>
+        <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">digests</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">Binary</span><span class="p">)</span></div>
+</div>
+
+
+
+<div class="viewcode-block" id="Sha3_256Digest">
+<a class="viewcode-back" href="../../autoapi/dau_crypt/index.html#dau_crypt.expressions.Sha3_256Digest">[docs]</a>
+<span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Sha3_256Digest</span><span class="p">(</span><span class="n">_RowDigest</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The leading ``8 * digest_words`` bytes of each value's SHA3-256, as the</span>
+<span class="sd">    ``sha3-256`` core computes them."""</span>
+
+    <span class="n">core</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"sha3-256"</span>
+    <span class="n">max_key_words</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="mi">16</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">config</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The core's config port values: it has none."""</span>
+        <span class="k">return</span> <span class="p">{}</span>
+
+<div class="viewcode-block" id="Sha3_256Digest.__call__">
+<a class="viewcode-back" href="../../autoapi/dau_crypt/index.html#dau_crypt.expressions.Sha3_256Digest.__call__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">series</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
+        <span class="n">digests</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span> <span class="k">if</span> <span class="n">row</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">sha3_256_digest</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">digest_words</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">_rows</span><span class="p">(</span><span class="n">series</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">key_words</span><span class="p">)]</span>
+        <span class="k">return</span> <span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">series</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">digests</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">Binary</span><span class="p">)</span></div>
+</div>
+
+
+
 <div class="viewcode-block" id="sha256_expression">
 <a class="viewcode-back" href="../../autoapi/dau_crypt/index.html#dau_crypt.expressions.sha256_expression">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">sha256_expression</span><span class="p">(</span><span class="n">expr</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">key_words</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">digest_words</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">Expr</span><span class="p">:</span>
@@ -753,12 +857,39 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<div class="viewcode-block" id="sha256_two_block_expression">
+<a class="viewcode-back" href="../../autoapi/dau_crypt/index.html#dau_crypt.expressions.sha256_two_block_expression">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sha256_two_block_expression</span><span class="p">(</span><span class="n">expr</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">key_words</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">digest_words</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">Expr</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The leading ``8 * digest_words`` bytes of the SHA-256 of each value of</span>
+<span class="sd">    ``expr``, a row of ``key_words`` 64-bit words, 7 to 14 of them."""</span>
+    <span class="k">return</span> <span class="n">expr</span><span class="o">.</span><span class="n">map_batches</span><span class="p">(</span><span class="n">Sha256TwoBlockDigest</span><span class="p">(</span><span class="n">key_words</span><span class="p">,</span> <span class="n">digest_words</span><span class="p">),</span> <span class="n">return_dtype</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">Binary</span><span class="p">)</span></div>
+
+
+
 <div class="viewcode-block" id="hmac_sha256_expression">
 <a class="viewcode-back" href="../../autoapi/dau_crypt/index.html#dau_crypt.expressions.hmac_sha256_expression">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">hmac_sha256_expression</span><span class="p">(</span><span class="n">expr</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">key_words</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">digest_words</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">Expr</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""The leading ``8 * digest_words`` bytes of the HMAC-SHA256 under ``key``</span>
 <span class="sd">    of each value of ``expr``, a row of ``key_words`` 64-bit words."""</span>
     <span class="k">return</span> <span class="n">expr</span><span class="o">.</span><span class="n">map_batches</span><span class="p">(</span><span class="n">HmacSha256Digest</span><span class="p">(</span><span class="n">key_words</span><span class="p">,</span> <span class="n">digest_words</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">),</span> <span class="n">return_dtype</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">Binary</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="keccak256_expression">
+<a class="viewcode-back" href="../../autoapi/dau_crypt/index.html#dau_crypt.expressions.keccak256_expression">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">keccak256_expression</span><span class="p">(</span><span class="n">expr</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">key_words</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">digest_words</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">Expr</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The leading ``8 * digest_words`` bytes of the Keccak-256 of each value</span>
+<span class="sd">    of ``expr``, a row of ``key_words`` 64-bit words."""</span>
+    <span class="k">return</span> <span class="n">expr</span><span class="o">.</span><span class="n">map_batches</span><span class="p">(</span><span class="n">Keccak256Digest</span><span class="p">(</span><span class="n">key_words</span><span class="p">,</span> <span class="n">digest_words</span><span class="p">),</span> <span class="n">return_dtype</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">Binary</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="sha3_256_expression">
+<a class="viewcode-back" href="../../autoapi/dau_crypt/index.html#dau_crypt.expressions.sha3_256_expression">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">sha3_256_expression</span><span class="p">(</span><span class="n">expr</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Expr</span><span class="p">,</span> <span class="n">key_words</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">digest_words</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">4</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">Expr</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The leading ``8 * digest_words`` bytes of the SHA3-256 of each value of</span>
+<span class="sd">    ``expr``, a row of ``key_words`` 64-bit words."""</span>
+    <span class="k">return</span> <span class="n">expr</span><span class="o">.</span><span class="n">map_batches</span><span class="p">(</span><span class="n">Sha3_256Digest</span><span class="p">(</span><span class="n">key_words</span><span class="p">,</span> <span class="n">digest_words</span><span class="p">),</span> <span class="n">return_dtype</span><span class="o">=</span><span class="n">pl</span><span class="o">.</span><span class="n">Binary</span><span class="p">)</span></div>
 
 </pre></div>
 

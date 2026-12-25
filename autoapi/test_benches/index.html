@@ -138,12 +138,22 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_crypt/keccak/index.html">
+      <span class="fd-link-text">dau_crypt.keccak</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_crypt/sha256/index.html">
       <span class="fd-link-text">dau_crypt.sha256</span>
     </a>
   </li>
 </ul>
     </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../test_keccak/index.html">
+      <span class="fd-link-text">test_keccak</span>
+    </a>
   </li>
   <li class="fd-tree-item">
     <a class="fd-link" href="../test_sha256/index.html">
@@ -158,6 +168,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../dau_sha256_tb/index.html">
       <span class="fd-link-text">dau_sha256_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_keccak_tb/index.html">
+      <span class="fd-link-text">dau_keccak_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -178,6 +193,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../dau_hmac_sha256_tb/index.html">
       <span class="fd-link-text">dau_hmac_sha256_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_sha256_two_block_tb/index.html">
+      <span class="fd-link-text">dau_sha256_two_block_tb</span>
     </a>
   </li>
 </ul>
@@ -231,6 +251,12 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_benches.test_hmac_sha256_shapes">test_hmac_sha256_shapes()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_benches.test_keccak_shapes">test_keccak_shapes()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_benches.test_sha256_two_block_shapes">test_sha256_two_block_shapes()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -280,6 +306,12 @@ Verilator.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#test_benches.test_hmac_sha256_shapes" title="test_benches.test_hmac_sha256_shapes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_hmac_sha256_shapes</span></code></a>(tmp_path, monkeypatch, ...) → None</p></td>
 <td><p>Each digest width from one word to four, from the shortest message to</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_benches.test_keccak_shapes" title="test_benches.test_keccak_shapes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_keccak_shapes</span></code></a>(tmp_path, monkeypatch, name, ...) → None</p></td>
+<td><p>Each digest width from one word to four, from the shortest key to the</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_benches.test_sha256_two_block_shapes" title="test_benches.test_sha256_two_block_shapes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_sha256_two_block_shapes</span></code></a>(tmp_path, monkeypatch, ...) → None</p></td>
+<td><p>The shortest key that needs two blocks, an odd middle shape, and the</p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -317,6 +349,21 @@ that pads into one block with the whole digest.</p>
 <span class="sig-prename descclassname"><span class="pre">test_benches.</span></span><span class="sig-name descname"><span class="pre">test_hmac_sha256_shapes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pytest.MonkeyPatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">digest_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_benches.test_hmac_sha256_shapes" title="Link to this definition">¶</a></dt>
 <dd><p>Each digest width from one word to four, from the shortest message to
 the longest that pads into one block.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_benches.test_keccak_shapes">
+<span class="sig-prename descclassname"><span class="pre">test_benches.</span></span><span class="sig-name descname"><span class="pre">test_keccak_shapes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pytest.MonkeyPatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">digest_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_benches.test_keccak_shapes" title="Link to this definition">¶</a></dt>
+<dd><p>Each digest width from one word to four, from the shortest key to the
+longest that pads into one block.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_benches.test_sha256_two_block_shapes">
+<span class="sig-prename descclassname"><span class="pre">test_benches.</span></span><span class="sig-name descname"><span class="pre">test_sha256_two_block_shapes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pytest.MonkeyPatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">digest_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_benches.test_sha256_two_block_shapes" title="Link to this definition">¶</a></dt>
+<dd><p>The shortest key that needs two blocks, an odd middle shape, and the
+longest key that pads into two blocks, with each digest width the default
+shape does not cover.</p>
 </dd></dl>
 
 </section>
@@ -381,6 +428,12 @@ the longest that pads into one block.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_benches.test_hmac_sha256_shapes">test_hmac_sha256_shapes()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_benches.test_keccak_shapes">test_keccak_shapes()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_benches.test_sha256_two_block_shapes">test_sha256_two_block_shapes()</a>
   </li>
 </ul>
 

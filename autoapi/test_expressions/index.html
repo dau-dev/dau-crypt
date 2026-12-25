@@ -138,12 +138,22 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_crypt/keccak/index.html">
+      <span class="fd-link-text">dau_crypt.keccak</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_crypt/sha256/index.html">
       <span class="fd-link-text">dau_crypt.sha256</span>
     </a>
   </li>
 </ul>
     </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../test_keccak/index.html">
+      <span class="fd-link-text">test_keccak</span>
+    </a>
   </li>
   <li class="fd-tree-item">
     <a class="fd-link" href="../test_sha256/index.html">
@@ -158,6 +168,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../dau_sha256_tb/index.html">
       <span class="fd-link-text">dau_sha256_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_keccak_tb/index.html">
+      <span class="fd-link-text">dau_keccak_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -178,6 +193,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../dau_hmac_sha256_tb/index.html">
       <span class="fd-link-text">dau_hmac_sha256_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_sha256_two_block_tb/index.html">
+      <span class="fd-link-text">dau_sha256_two_block_tb</span>
     </a>
   </li>
 </ul>
@@ -223,7 +243,13 @@
     <a href="#test_expressions.test_the_sha256_expression_matches_the_golden">test_the_sha256_expression_matches_the_golden()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_the_sha256_two_block_expression_matches_the_golden">test_the_sha256_two_block_expression_matches_the_golden()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_expressions.test_the_hmac_sha256_expression_matches_the_golden">test_the_hmac_sha256_expression_matches_the_golden()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_the_keccak_expressions_match_the_goldens">test_the_keccak_expressions_match_the_goldens()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_expressions.test_a_64_bit_integer_is_the_word_the_core_reads">test_a_64_bit_integer_is_the_word_the_core_reads()</a>
@@ -272,7 +298,13 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#test_expressions.test_the_sha256_expression_matches_the_golden" title="test_expressions.test_the_sha256_expression_matches_the_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_sha256_expression_matches_the_golden</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_expressions.test_the_hmac_sha256_expression_matches_the_golden" title="test_expressions.test_the_hmac_sha256_expression_matches_the_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_hmac_sha256_expression_matches_the_golden</span></code></a>(...) → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_expressions.test_the_sha256_two_block_expression_matches_the_golden" title="test_expressions.test_the_sha256_two_block_expression_matches_the_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_sha256_two_block_expression_matches_the_golden</span></code></a>(...) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_expressions.test_the_hmac_sha256_expression_matches_the_golden" title="test_expressions.test_the_hmac_sha256_expression_matches_the_golden"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_hmac_sha256_expression_matches_the_golden</span></code></a>(...) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_expressions.test_the_keccak_expressions_match_the_goldens" title="test_expressions.test_the_keccak_expressions_match_the_goldens"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_keccak_expressions_match_the_goldens</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#test_expressions.test_a_64_bit_integer_is_the_word_the_core_reads" title="test_expressions.test_a_64_bit_integer_is_the_word_the_core_reads"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_64_bit_integer_is_the_word_the_core_reads</span></code></a>() → None</p></td>
@@ -305,8 +337,18 @@
 <dd></dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="test_expressions.test_the_sha256_two_block_expression_matches_the_golden">
+<span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">test_the_sha256_two_block_expression_matches_the_golden</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_expressions.test_the_sha256_two_block_expression_matches_the_golden" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="test_expressions.test_the_hmac_sha256_expression_matches_the_golden">
 <span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">test_the_hmac_sha256_expression_matches_the_golden</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">digest_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_expressions.test_the_hmac_sha256_expression_matches_the_golden" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_expressions.test_the_keccak_expressions_match_the_goldens">
+<span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">test_the_keccak_expressions_match_the_goldens</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expression</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">golden</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">digest_words</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_expressions.test_the_keccak_expressions_match_the_goldens" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -383,7 +425,13 @@ plan, and it names the core, the parameters and the config literals.</p>
     <a href="#test_expressions.test_the_sha256_expression_matches_the_golden">test_the_sha256_expression_matches_the_golden()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_the_sha256_two_block_expression_matches_the_golden">test_the_sha256_two_block_expression_matches_the_golden()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_expressions.test_the_hmac_sha256_expression_matches_the_golden">test_the_hmac_sha256_expression_matches_the_golden()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_the_keccak_expressions_match_the_goldens">test_the_keccak_expressions_match_the_goldens()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_expressions.test_a_64_bit_integer_is_the_word_the_core_reads">test_a_64_bit_integer_is_the_word_the_core_reads()</a>

@@ -138,12 +138,22 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_crypt/keccak/index.html">
+      <span class="fd-link-text">dau_crypt.keccak</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_crypt/sha256/index.html">
       <span class="fd-link-text">dau_crypt.sha256</span>
     </a>
   </li>
 </ul>
     </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/test_keccak/index.html">
+      <span class="fd-link-text">test_keccak</span>
+    </a>
   </li>
   <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/test_sha256/index.html">
@@ -158,6 +168,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_sha256_tb/index.html">
       <span class="fd-link-text">dau_sha256_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_keccak_tb/index.html">
+      <span class="fd-link-text">dau_keccak_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -178,6 +193,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_hmac_sha256_tb/index.html">
       <span class="fd-link-text">dau_hmac_sha256_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_sha256_two_block_tb/index.html">
+      <span class="fd-link-text">dau_sha256_two_block_tb</span>
     </a>
   </li>
 </ul>
@@ -208,7 +228,16 @@
     <a href="#sha256">sha256</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
+    <a href="#sha256-two-block">sha256-two-block</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
     <a href="#hmac-sha256">hmac-sha256</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#keccak256">keccak256</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#sha3-256">sha3-256</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#resource-points">Resource points</a>
@@ -228,7 +257,7 @@
 <p>The cores in the <code class="docutils literal notranslate"><span class="pre">dau-crypt</span></code> group, declared in
 <code class="docutils literal notranslate"><span class="pre">dau_crypt/config/dau-crypt/cores.yaml</span></code>. Select the group with
 <code class="docutils literal notranslate"><span class="pre">+dau-crypt=cores</span></code>.</p>
-<p>Both cores are row stages with the same row contract. A row in is
+<p>All five cores are row stages with the same row contract. A row in is
 <code class="docutils literal notranslate"><span class="pre">KEY_WORDS</span></code> 64-bit words, <code class="docutils literal notranslate"><span class="pre">8</span> <span class="pre">*</span> <span class="pre">KEY_WORDS</span></code> bytes packed little-endian, the way
 a host buffer of fixed-width keys reads as <code class="docutils literal notranslate"><span class="pre">uint64</span></code>. The row out is the
 leading <code class="docutils literal notranslate"><span class="pre">DIGEST_WORDS</span></code> words of the digest, packed the same way. One row in
@@ -255,19 +284,41 @@ keys into stream words and unpacks digests from them.</p>
 </tr>
 </tbody>
 </table>
-<p>A row of at most 48 bytes pads into one 512-bit block. With a ready sink a
-core takes a row every <code class="docutils literal notranslate"><span class="pre">max(KEY_WORDS,</span> <span class="pre">DIGEST_WORDS)</span></code> cycles. Both cores are
-silent on success. A row torn by <code class="docutils literal notranslate"><span class="pre">input_last</span></code> before its last word is
-<code class="docutils literal notranslate"><span class="pre">ERR_STREAM</span></code> (2), reported once the rows already forwarded have left.</p>
-<p>The two cores share one row stage, <code class="docutils literal notranslate"><span class="pre">sha256-rows</span></code> (<code class="docutils literal notranslate"><span class="pre">dau_sha256_rows.sv</span></code>): the
-intake, a pipeline of 64 rounds per compression with one round to a stage,
-and the row queue. It is declared as a dependency of each core and is not
-placed in a lane by itself.</p>
+<p><code class="docutils literal notranslate"><span class="pre">KEY_WORDS</span></code> is 1 to 6 for <code class="docutils literal notranslate"><span class="pre">sha256</span></code> and <code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code>, 7 to 14 for
+<code class="docutils literal notranslate"><span class="pre">sha256-two-block</span></code> (default 8), and 1 to 16 for <code class="docutils literal notranslate"><span class="pre">keccak256</span></code> and <code class="docutils literal notranslate"><span class="pre">sha3-256</span></code>.
+A row of at most 48 bytes pads into one 512-bit SHA-256 block and a row of
+56 to 112 bytes into two. A row of at most 128 bytes pads into one 136-byte
+Keccak block. All five cores are silent on success. A row torn by <code class="docutils literal notranslate"><span class="pre">input_last</span></code> before its last word is <code class="docutils literal notranslate"><span class="pre">ERR_STREAM</span></code>
+(2), reported once the rows already forwarded have left.</p>
+<p><code class="docutils literal notranslate"><span class="pre">sha256</span></code> and <code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code> share one row stage, <code class="docutils literal notranslate"><span class="pre">sha256-rows</span></code>
+(<code class="docutils literal notranslate"><span class="pre">dau_sha256_rows.sv</span></code>): the intake, a pipeline of 64 rounds per compression
+with one round to a stage, and the row queue. With a ready sink they take a
+row every <code class="docutils literal notranslate"><span class="pre">max(KEY_WORDS,</span> <span class="pre">DIGEST_WORDS)</span></code> cycles.</p>
+<p><code class="docutils literal notranslate"><span class="pre">sha256-two-block</span></code> runs both of a row’s compressions in one 64-round
+pipeline, the <code class="docutils literal notranslate"><span class="pre">dau_sha256_compress</span></code> module of <code class="docutils literal notranslate"><span class="pre">sha256-rows</span></code>, and takes its
+intake and row queue from <code class="docutils literal notranslate"><span class="pre">digest-rows</span></code> (<code class="docutils literal notranslate"><span class="pre">dau_digest_rows.sv</span></code>). A row goes
+through the pipeline twice, so with a ready sink the core takes a row every
+<code class="docutils literal notranslate"><span class="pre">max(KEY_WORDS,</span> <span class="pre">DIGEST_WORDS)</span></code> cycles, at least 7.</p>
+<p><code class="docutils literal notranslate"><span class="pre">keccak256</span></code> and <code class="docutils literal notranslate"><span class="pre">sha3-256</span></code> share the row stage <code class="docutils literal notranslate"><span class="pre">keccak-rows</span></code>
+(<code class="docutils literal notranslate"><span class="pre">dau_keccak_rows.sv</span></code>), which also takes its intake and row queue from
+<code class="docutils literal notranslate"><span class="pre">digest-rows</span></code>. The 24 rounds of Keccak-f[1600] run in
+a ring of 8 round units, and a row goes round 3 times. A row enters the ring
+only on every third cycle, so with a ready sink these cores take a row every
+<code class="docutils literal notranslate"><span class="pre">max(KEY_WORDS,</span> <span class="pre">DIGEST_WORDS,</span> <span class="pre">3)</span></code> cycles.</p>
+<p>The row stages are declared as dependencies of the cores and are not placed
+in a lane by themselves.</p>
 <section id="sha256">
 <h2><code class="docutils literal notranslate"><span class="pre">sha256</span></code><a class="headerlink" href="#sha256" title="Link to this heading">¶</a></h2>
 <p>Replaces each row with the leading words of its SHA-256 digest. A row costs
 one compression. The golden is <code class="docutils literal notranslate"><span class="pre">dau_crypt.sha256:sha256_digest</span></code>, which calls
 <code class="docutils literal notranslate"><span class="pre">hashlib</span></code>.</p>
+</section>
+<section id="sha256-two-block">
+<h2><code class="docutils literal notranslate"><span class="pre">sha256-two-block</span></code><a class="headerlink" href="#sha256-two-block" title="Link to this heading">¶</a></h2>
+<p>Replaces each row of 56 to 112 bytes with the leading words of its SHA-256
+digest. A row costs two compressions: the first from the SHA-256 IV over the
+first block, and the second from its result over the second block. The
+golden is <code class="docutils literal notranslate"><span class="pre">dau_crypt.sha256:sha256_digest</span></code>, the same as for <code class="docutils literal notranslate"><span class="pre">sha256</span></code>.</p>
 </section>
 <section id="hmac-sha256">
 <h2><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code><a class="headerlink" href="#hmac-sha256" title="Link to this heading">¶</a></h2>
@@ -293,10 +344,27 @@ the HMAC of any message under the key. In a design that is not
 reconfigurable they are constants built into the bitstream. The core has no
 side-channel hardening.</p>
 </section>
+<section id="keccak256">
+<h2><code class="docutils literal notranslate"><span class="pre">keccak256</span></code><a class="headerlink" href="#keccak256" title="Link to this heading">¶</a></h2>
+<p>Replaces each row with the leading words of its Keccak-256 digest, the
+original Keccak padding (first padding byte 0x01) that Ethereum uses. A row
+costs one Keccak-f[1600] permutation. The golden is
+<code class="docutils literal notranslate"><span class="pre">dau_crypt.keccak:keccak256_digest</span></code>. <code class="docutils literal notranslate"><span class="pre">hashlib</span></code> has no Keccak-256, so the
+golden runs the permutation in Python. The tests check it against published
+Keccak-256 digests, and against <code class="docutils literal notranslate"><span class="pre">hashlib</span></code> through SHA3-256, which differs
+only in the padding byte.</p>
+</section>
+<section id="sha3-256">
+<h2><code class="docutils literal notranslate"><span class="pre">sha3-256</span></code><a class="headerlink" href="#sha3-256" title="Link to this heading">¶</a></h2>
+<p>Replaces each row with the leading words of its SHA3-256 (FIPS 202) digest
+(first padding byte 0x06). A row costs one Keccak-f[1600] permutation. The
+golden is <code class="docutils literal notranslate"><span class="pre">dau_crypt.keccak:sha3_256_digest</span></code>, which calls <code class="docutils literal notranslate"><span class="pre">hashlib</span></code>.</p>
+</section>
 <section id="resource-points">
 <h2>Resource points<a class="headerlink" href="#resource-points" title="Link to this heading">¶</a></h2>
 <p>Out-of-context synthesis at the default parameters (<code class="docutils literal notranslate"><span class="pre">KEY_WORDS</span></code> 2,
-<code class="docutils literal notranslate"><span class="pre">DIGEST_WORDS</span></code> 4), all meeting timing. <code class="docutils literal notranslate"><span class="pre">sha256-rows</span></code> is counted inside each
+<code class="docutils literal notranslate"><span class="pre">DIGEST_WORDS</span></code> 4), all meeting timing. <code class="docutils literal notranslate"><span class="pre">sha256-two-block</span></code>, <code class="docutils literal notranslate"><span class="pre">keccak256</span></code> and
+<code class="docutils literal notranslate"><span class="pre">sha3-256</span></code> have not been synthesized yet, so they price no design. <code class="docutils literal notranslate"><span class="pre">sha256-rows</span></code> is counted inside each
 core.</p>
 <table class="docutils align-default">
 <thead>
@@ -371,9 +439,10 @@ core.</p>
 </section>
 <section id="host-expressions">
 <h2>Host expressions<a class="headerlink" href="#host-expressions" title="Link to this heading">¶</a></h2>
-<p>Polars has no SHA-256 expression, so <code class="docutils literal notranslate"><span class="pre">dau_crypt</span></code> provides two that compute
-on the host, with <code class="docutils literal notranslate"><span class="pre">hashlib</span></code> through <code class="docutils literal notranslate"><span class="pre">map_batches</span></code>, the bytes the cores
-compute:</p>
+<p>Polars has no digest expressions, so <code class="docutils literal notranslate"><span class="pre">dau_crypt</span></code> provides one for each core.
+Each computes on the host, through <code class="docutils literal notranslate"><span class="pre">map_batches</span></code>, the bytes its core
+computes. All but <code class="docutils literal notranslate"><span class="pre">keccak256_expression</span></code> use <code class="docutils literal notranslate"><span class="pre">hashlib</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">keccak256_expression</span></code> runs the permutation in Python, which is far slower:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">dau_crypt</span>
@@ -393,8 +462,17 @@ compute:</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256_expression(expr,</span> <span class="pre">key_words,</span> <span class="pre">digest_words=4)</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hmac_sha256_expression(expr,</span> <span class="pre">key,</span> <span class="pre">key_words,</span> <span class="pre">digest_words=4)</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha256_two_block_expression(expr,</span> <span class="pre">key_words,</span> <span class="pre">digest_words=4)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sha256-two-block</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hmac_sha256_expression(expr,</span> <span class="pre">key,</span> <span class="pre">key_words,</span> <span class="pre">digest_words=4)</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">keccak256_expression(expr,</span> <span class="pre">key_words,</span> <span class="pre">digest_words=4)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">keccak256</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha3_256_expression(expr,</span> <span class="pre">key_words,</span> <span class="pre">digest_words=4)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sha3-256</span></code></p></td>
 </tr>
 </tbody>
 </table>
@@ -403,8 +481,9 @@ bytes, or, with <code class="docutils literal notranslate"><span class="pre">key
 bytes, which is the stream word the core reads. Any other length or type is
 an error. The result is a binary column of the leading <code class="docutils literal notranslate"><span class="pre">8</span> <span class="pre">*</span> <span class="pre">digest_words</span></code>
 bytes of the digest, and a null stays null.</p>
-<p>The function given to <code class="docutils literal notranslate"><span class="pre">map_batches</span></code> is a <code class="docutils literal notranslate"><span class="pre">Sha256Digest</span></code> or a
-<code class="docutils literal notranslate"><span class="pre">HmacSha256Digest</span></code>, and polars keeps it in the query plan. Its <code class="docutils literal notranslate"><span class="pre">core</span></code>,
+<p>The function given to <code class="docutils literal notranslate"><span class="pre">map_batches</span></code> is a <code class="docutils literal notranslate"><span class="pre">Sha256Digest</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Sha256TwoBlockDigest</span></code>, <code class="docutils literal notranslate"><span class="pre">HmacSha256Digest</span></code>, <code class="docutils literal notranslate"><span class="pre">Keccak256Digest</span></code> or <code class="docutils literal notranslate"><span class="pre">Sha3_256Digest</span></code>, and polars keeps
+it in the query plan. Its <code class="docutils literal notranslate"><span class="pre">core</span></code>,
 <code class="docutils literal notranslate"><span class="pre">parameters</span></code> and <code class="docutils literal notranslate"><span class="pre">config</span></code> attributes give the core, the module parameters
 and the config port values that a design would place the core with. For
 HMAC the config values are the key’s two midstates as 256-bit literals. The
@@ -450,7 +529,16 @@ maps these expressions onto the cores yet, so a query runs them on the host.</p>
     <a href="#sha256">sha256</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
+    <a href="#sha256-two-block">sha256-two-block</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
     <a href="#hmac-sha256">hmac-sha256</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#keccak256">keccak256</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#sha3-256">sha3-256</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#resource-points">Resource points</a>

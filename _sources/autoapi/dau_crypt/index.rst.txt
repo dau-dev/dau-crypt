@@ -14,6 +14,7 @@ Submodules
    /autoapi/dau_crypt/expressions/index
    /autoapi/dau_crypt/hdl/index
    /autoapi/dau_crypt/hmac_sha256/index
+   /autoapi/dau_crypt/keccak/index
    /autoapi/dau_crypt/sha256/index
 
 
@@ -31,7 +32,10 @@ Classes
 .. autoapisummary::
 
    dau_crypt.HmacSha256Digest
+   dau_crypt.Keccak256Digest
+   dau_crypt.Sha3_256Digest
    dau_crypt.Sha256Digest
+   dau_crypt.Sha256TwoBlockDigest
 
 
 Functions
@@ -40,7 +44,10 @@ Functions
 .. autoapisummary::
 
    dau_crypt.hmac_sha256_expression
+   dau_crypt.keccak256_expression
+   dau_crypt.sha3_256_expression
    dau_crypt.sha256_expression
+   dau_crypt.sha256_two_block_expression
 
 
 Package Contents
@@ -82,6 +89,72 @@ Package Contents
    .. py:method:: __call__(series: polars.Series) -> polars.Series
 
 
+.. py:class:: Keccak256Digest
+
+   Bases: :py:obj:`_RowDigest`
+
+
+   The leading ``8 * digest_words`` bytes of each value's Keccak-256, as
+   the ``keccak256`` core computes them.
+
+
+   .. py:attribute:: core
+      :type:  ClassVar[str]
+      :value: 'keccak256'
+
+
+
+   .. py:attribute:: max_key_words
+      :type:  ClassVar[int]
+      :value: 16
+
+
+
+   .. py:property:: config
+      :type: dict[str, str]
+
+
+      it has none.
+
+      :type: The core's config port values
+
+
+   .. py:method:: __call__(series: polars.Series) -> polars.Series
+
+
+.. py:class:: Sha3_256Digest
+
+   Bases: :py:obj:`_RowDigest`
+
+
+   The leading ``8 * digest_words`` bytes of each value's SHA3-256, as the
+   ``sha3-256`` core computes them.
+
+
+   .. py:attribute:: core
+      :type:  ClassVar[str]
+      :value: 'sha3-256'
+
+
+
+   .. py:attribute:: max_key_words
+      :type:  ClassVar[int]
+      :value: 16
+
+
+
+   .. py:property:: config
+      :type: dict[str, str]
+
+
+      it has none.
+
+      :type: The core's config port values
+
+
+   .. py:method:: __call__(series: polars.Series) -> polars.Series
+
+
 .. py:class:: Sha256Digest
 
    Bases: :py:obj:`_RowDigest`
@@ -109,15 +182,61 @@ Package Contents
    .. py:method:: __call__(series: polars.Series) -> polars.Series
 
 
+.. py:class:: Sha256TwoBlockDigest
+
+   Bases: :py:obj:`Sha256Digest`
+
+
+   The leading ``8 * digest_words`` bytes of each value's SHA-256, for
+   rows of 56 to 112 bytes, as the ``sha256-two-block`` core computes
+   them.
+
+
+   .. py:attribute:: core
+      :type:  ClassVar[str]
+      :value: 'sha256-two-block'
+
+
+
+   .. py:attribute:: min_key_words
+      :type:  ClassVar[int]
+      :value: 7
+
+
+
+   .. py:attribute:: max_key_words
+      :type:  ClassVar[int]
+      :value: 14
+
+
+
 .. py:function:: hmac_sha256_expression(expr: polars.Expr, key: bytes, key_words: int, digest_words: int = 4) -> polars.Expr
 
    The leading ``8 * digest_words`` bytes of the HMAC-SHA256 under ``key``
    of each value of ``expr``, a row of ``key_words`` 64-bit words.
 
 
+.. py:function:: keccak256_expression(expr: polars.Expr, key_words: int, digest_words: int = 4) -> polars.Expr
+
+   The leading ``8 * digest_words`` bytes of the Keccak-256 of each value
+   of ``expr``, a row of ``key_words`` 64-bit words.
+
+
+.. py:function:: sha3_256_expression(expr: polars.Expr, key_words: int, digest_words: int = 4) -> polars.Expr
+
+   The leading ``8 * digest_words`` bytes of the SHA3-256 of each value of
+   ``expr``, a row of ``key_words`` 64-bit words.
+
+
 .. py:function:: sha256_expression(expr: polars.Expr, key_words: int, digest_words: int = 4) -> polars.Expr
 
    The leading ``8 * digest_words`` bytes of the SHA-256 of each value of
    ``expr``, a row of ``key_words`` 64-bit words.
+
+
+.. py:function:: sha256_two_block_expression(expr: polars.Expr, key_words: int, digest_words: int = 4) -> polars.Expr
+
+   The leading ``8 * digest_words`` bytes of the SHA-256 of each value of
+   ``expr``, a row of ``key_words`` 64-bit words, 7 to 14 of them.
 
 

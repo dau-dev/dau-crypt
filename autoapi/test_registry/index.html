@@ -28,7 +28,7 @@
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="test_hmac_sha256" href="../test_hmac_sha256/index.html" />
-    <link rel="prev" title="dau_sha256_tb" href="../dau_sha256_tb/index.html" />
+    <link rel="prev" title="dau_keccak_tb" href="../dau_keccak_tb/index.html" />
     <script>
       (function () {
         var root = document.documentElement;
@@ -138,12 +138,22 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_crypt/keccak/index.html">
+      <span class="fd-link-text">dau_crypt.keccak</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_crypt/sha256/index.html">
       <span class="fd-link-text">dau_crypt.sha256</span>
     </a>
   </li>
 </ul>
     </details>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../test_keccak/index.html">
+      <span class="fd-link-text">test_keccak</span>
+    </a>
   </li>
   <li class="fd-tree-item">
     <a class="fd-link" href="../test_sha256/index.html">
@@ -158,6 +168,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../dau_sha256_tb/index.html">
       <span class="fd-link-text">dau_sha256_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_keccak_tb/index.html">
+      <span class="fd-link-text">dau_keccak_tb</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -178,6 +193,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../dau_hmac_sha256_tb/index.html">
       <span class="fd-link-text">dau_hmac_sha256_tb</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_sha256_two_block_tb/index.html">
+      <span class="fd-link-text">dau_sha256_two_block_tb</span>
     </a>
   </li>
 </ul>
@@ -220,6 +240,9 @@
     <a href="#test_registry.SHARED">SHARED</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_registry.DEPENDS">DEPENDS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_registry.UNMEASURED">UNMEASURED</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -229,7 +252,7 @@
     <a href="#test_registry.test_the_cores_compose_under_this_packages_group">test_the_cores_compose_under_this_packages_group()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#test_registry.test_the_cores_share_one_row_stage">test_the_cores_share_one_row_stage()</a>
+    <a href="#test_registry.test_the_cores_share_their_row_stages">test_the_cores_share_their_row_stages()</a>
   </li>
 </ul>
 </div>
@@ -261,7 +284,10 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#test_registry.SHARED" title="test_registry.SHARED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SHARED</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_registry.UNMEASURED" title="test_registry.UNMEASURED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UNMEASURED</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_registry.DEPENDS" title="test_registry.DEPENDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DEPENDS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_registry.UNMEASURED" title="test_registry.UNMEASURED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UNMEASURED</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -277,7 +303,7 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#test_registry.test_the_cores_compose_under_this_packages_group" title="test_registry.test_the_cores_compose_under_this_packages_group"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_cores_compose_under_this_packages_group</span></code></a>(name) → None</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#test_registry.test_the_cores_share_one_row_stage" title="test_registry.test_the_cores_share_one_row_stage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_cores_share_one_row_stage</span></code></a>() → None</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_registry.test_the_cores_share_their_row_stages" title="test_registry.test_the_cores_share_their_row_stages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_cores_share_their_row_stages</span></code></a>() → None</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -292,12 +318,17 @@
 
 <dl class="py data">
 <dt class="sig sig-object py" id="test_registry.SHARED">
-<span class="sig-prename descclassname"><span class="pre">test_registry.</span></span><span class="sig-name descname"><span class="pre">SHARED</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('sha256-rows',)</span></em><a class="headerlink" href="#test_registry.SHARED" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">test_registry.</span></span><span class="sig-name descname"><span class="pre">SHARED</span></span><a class="headerlink" href="#test_registry.SHARED" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="test_registry.DEPENDS">
+<span class="sig-prename descclassname"><span class="pre">test_registry.</span></span><span class="sig-name descname"><span class="pre">DEPENDS</span></span><a class="headerlink" href="#test_registry.DEPENDS" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="test_registry.UNMEASURED">
-<span class="sig-prename descclassname"><span class="pre">test_registry.</span></span><span class="sig-name descname"><span class="pre">UNMEASURED</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">frozenset</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#test_registry.UNMEASURED" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">test_registry.</span></span><span class="sig-name descname"><span class="pre">UNMEASURED</span></span><a class="headerlink" href="#test_registry.UNMEASURED" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -315,8 +346,8 @@ nothing.</p>
 <dd></dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="test_registry.test_the_cores_share_one_row_stage">
-<span class="sig-prename descclassname"><span class="pre">test_registry.</span></span><span class="sig-name descname"><span class="pre">test_the_cores_share_one_row_stage</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_registry.test_the_cores_share_one_row_stage" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py" id="test_registry.test_the_cores_share_their_row_stages">
+<span class="sig-prename descclassname"><span class="pre">test_registry.</span></span><span class="sig-name descname"><span class="pre">test_the_cores_share_their_row_stages</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_registry.test_the_cores_share_their_row_stages" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </section>
@@ -325,11 +356,11 @@ nothing.</p>
 
       </div>
 <nav class="fd-pagination" aria-label="Pagination">
-  <a class="fd-pagination-card fd-pagination-prev" href="../dau_sha256_tb/index.html" title="Previous: dau_sha256_tb">
+  <a class="fd-pagination-card fd-pagination-prev" href="../dau_keccak_tb/index.html" title="Previous: dau_keccak_tb">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m15 18-6-6 6-6"/></svg>
     <span class="fd-pagination-text">
       <span class="fd-pagination-label">Previous</span>
-      <span class="fd-pagination-title">dau_sha256_tb</span>
+      <span class="fd-pagination-title">dau_keccak_tb</span>
     </span>
   </a>
   <a class="fd-pagination-card fd-pagination-next" href="../test_hmac_sha256/index.html" title="Next: test_hmac_sha256">
@@ -371,6 +402,9 @@ nothing.</p>
     <a href="#test_registry.SHARED">SHARED</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_registry.DEPENDS">DEPENDS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_registry.UNMEASURED">UNMEASURED</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -380,7 +414,7 @@ nothing.</p>
     <a href="#test_registry.test_the_cores_compose_under_this_packages_group">test_the_cores_compose_under_this_packages_group()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
-    <a href="#test_registry.test_the_cores_share_one_row_stage">test_the_cores_share_one_row_stage()</a>
+    <a href="#test_registry.test_the_cores_share_their_row_stages">test_the_cores_share_their_row_stages()</a>
   </li>
 </ul>
 
