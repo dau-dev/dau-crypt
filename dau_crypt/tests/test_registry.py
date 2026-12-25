@@ -4,11 +4,15 @@
 from __future__ import annotations
 
 import re
+from importlib import import_module
 from importlib.util import find_spec
 
 import pytest
 
-from dau_crypt import hmac_sha256, keccak, sha256
+# dau_crypt.sha256 and dau_crypt.hmac_sha256 name the expressions; these are the golden modules
+sha256 = import_module("dau_crypt.sha256")
+hmac_sha256 = import_module("dau_crypt.hmac_sha256")
+keccak = import_module("dau_crypt.keccak")
 
 CORES = {"sha256": sha256, "sha256-two-block": sha256, "hmac-sha256": hmac_sha256, "keccak256": keccak, "sha3-256": keccak}
 # the row stages the cores share, each with the stages it depends on: no

@@ -2,8 +2,10 @@
 _commit: 8e42d61
 _src_path: https://github.com/python-project-templates/base.git
 add_benchmarks: false
+add_c_abi: false
 add_docs: true
-add_extension: python
+add_extension: rust
+add_pyodide: false
 add_wiki: false
 email: dev@dau.dev
 github: dau-dev
@@ -12,3 +14,4 @@ project_description: 'Cryptographic cores and software for dau: hashes, keyed ha
 project_name: dau crypt
 python_version_primary: '3.12'
 team: the dau-crypt authors
+use_abi3: true

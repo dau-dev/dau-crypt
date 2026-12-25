@@ -1,0 +1,19 @@
+[package]
+name = "dau_crypt"
+version = "0.0.0"
+authors = ["the dau-crypt authors <dev@dau.dev>"]
+edition = "2021"
+license = "Apache-2.0"
+readme = "../README.md"
+repository = "https://github.com/dau-dev/dau-crypt"
+description = "Cryptographic cores and software for dau: hashes, keyed hashes, checksums and ciphers over columns"
+
+[lib]
+name = "dau_crypt"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[dependencies]
+hmac = "0.13"
+sha2 = "0.11"
+sha3 = "0.12"

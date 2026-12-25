@@ -8,8 +8,8 @@ All five cores are row stages with the same row contract. A row in is
 `KEY_WORDS` 64-bit words, `8 * KEY_WORDS` bytes packed little-endian, the way
 a host buffer of fixed-width keys reads as `uint64`. The row out is the
 leading `DIGEST_WORDS` words of the digest, packed the same way. One row in
-is one row out, and no state is kept across rows. `dau_crypt.sha256` packs
-keys into stream words and unpacks digests from them.
+is one row out, and no state is kept across rows. The `dau_crypt.sha256`
+module packs keys into stream words and unpacks digests from them.
 
 | Parameter      | Default | Range  | Meaning                                  |
 | -------------- | ------- | ------ | ---------------------------------------- |
@@ -121,10 +121,15 @@ Neither core uses block RAM or DSPs.
 
 ## Host expressions
 
-Polars has no digest expressions, so `dau_crypt` provides one for each core.
-Each computes on the host, through `map_batches`, the bytes its core
-computes. All but `keccak256_expression` use `hashlib`, and
-`keccak256_expression` runs the permutation in Python, which is far slower:
+Polars has no digest expressions, so `dau_crypt` provides one for each
+digest the cores compute. Each is a native polars expression, also called an
+expression plugin: a function in the library compiled from `rust/` with the
+RustCrypto `sha2`, `sha3` and `hmac` crates, which polars calls on the host
+with no card and no other dau package. The query plan records it as an
+`FfiPlugin` node whose `symbol` is the function's name and whose `kwargs`
+are its keyword arguments, so a compiler that reads the plan can tell which
+digest a query computes. No tile maps these expressions onto the cores yet,
+so a query runs them on the host.
 
 ```python
 import polars as pl
@@ -132,29 +137,39 @@ import polars as pl
 import dau_crypt
 
 frame = pl.DataFrame({"customer_id": [17, 42, None]})
-pseudonyms = frame.select(dau_crypt.hmac_sha256_expression(pl.col("customer_id"), b"secret key", key_words=1, digest_words=1))
-digests = frame.select(dau_crypt.sha256_expression(pl.col("customer_id"), key_words=1))
+pseudonyms = frame.select(dau_crypt.hmac_sha256("customer_id", b"secret key"))
+digests = frame.select(dau_crypt.sha256(pl.col("customer_id")))
 ```
 
-| Function                                                       | Core               |
-| -------------------------------------------------------------- | ------------------ |
-| `sha256_expression(expr, key_words, digest_words=4)`           | `sha256`           |
-| `sha256_two_block_expression(expr, key_words, digest_words=4)` | `sha256-two-block` |
-| `hmac_sha256_expression(expr, key, key_words, digest_words=4)` | `hmac-sha256`      |
-| `keccak256_expression(expr, key_words, digest_words=4)`        | `keccak256`        |
-| `sha3_256_expression(expr, key_words, digest_words=4)`         | `sha3-256`         |
+| Function                 | Digest                        | Cores with the same digest   |
+| ------------------------ | ----------------------------- | ---------------------------- |
+| `sha256(expr)`           | SHA-256                       | `sha256`, `sha256-two-block` |
+| `hmac_sha256(expr, key)` | HMAC-SHA256 under `key`       | `hmac-sha256`                |
+| `keccak256(expr)`        | Keccak-256 (Ethereum padding) | `keccak256`                  |
+| `sha3_256(expr)`         | SHA3-256                      | `sha3-256`                   |
 
-A value of `expr` is one row: a binary value of exactly `8 * key_words`
-bytes, or, with `key_words` 1, a 64-bit integer as its eight little-endian
-bytes, which is the stream word the core reads. Any other length or type is
-an error. The result is a binary column of the leading `8 * digest_words`
-bytes of the digest, and a null stays null.
+`expr` is a polars expression or a column name. A Binary value of any length
+is hashed as its bytes, and an Int64 or UInt64 value as its eight
+little-endian bytes, which is the stream word the cores read. Any other dtype
+is an error that gives the dtype. The result is a Binary column of the full
+32-byte digest, and a null stays null. The HMAC key is one of the plugin's
+keyword arguments, so it is in any serialized plan.
 
-The function given to `map_batches` is a `Sha256Digest`,
-`Sha256TwoBlockDigest`, `HmacSha256Digest`, `Keccak256Digest` or `Sha3_256Digest`, and polars keeps
-it in the query plan. Its `core`,
-`parameters` and `config` attributes give the core, the module parameters
-and the config port values that a design would place the core with. For
-HMAC the config values are the key's two midstates as 256-bit literals. The
-key is part of the expression, so it is also in any serialized plan. No tile
-maps these expressions onto the cores yet, so a query runs them on the host.
+The compiled library is built into the package directory, as
+`dau_crypt.abi3.so` on Linux and macOS and `dau_crypt.pyd` on Windows.
+`import dau_crypt`, the config group and the goldens work without it. Calling
+one of the four functions without it raises an `ImportError` saying that the
+native library is not built.
+
+Host time per row, for 6,000,000 random 32-byte Binary values with polars
+2.2.0 on an Apple M5 Pro (18 cores), best of five runs. `DataFrame.select`
+runs the expression on one thread over a column of one chunk, and the
+streaming engine (`collect(engine="streaming")`) splits the column across
+its 18 threads.
+
+| Function      | `DataFrame.select` (ns/row) | Streaming engine (ns/row) |
+| ------------- | --------------------------- | ------------------------- |
+| `sha256`      | 17.9                        | 1.6                       |
+| `hmac_sha256` | 36.0                        | 2.9                       |
+| `keccak256`   | 121.1                       | 8.6                       |
+| `sha3_256`    | 121.2                       | 8.1                       |
