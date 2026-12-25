@@ -62,3 +62,12 @@ def test_hmac_sha256_shapes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, key
     monkeypatch.setenv("DAU_HMAC_SHA256_KEY_WORDS", str(key_words))
     monkeypatch.setenv("DAU_HMAC_SHA256_DIGEST_WORDS", str(digest_words))
     _core(tmp_path, "hmac-sha256", {"KEY_WORDS": key_words, "DIGEST_WORDS": digest_words})
+
+
+@pytest.mark.parametrize(("name", "key_words", "digest_words"), [("keccak256", 1, 1), ("sha3-256", 5, 2), ("keccak256", 16, 3), ("sha3-256", 16, 4)])
+def test_keccak_shapes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str, key_words: int, digest_words: int) -> None:
+    """Each digest width from one word to four, from the shortest key to the
+    longest that pads into one block."""
+    monkeypatch.setenv("DAU_KECCAK_KEY_WORDS", str(key_words))
+    monkeypatch.setenv("DAU_KECCAK_DIGEST_WORDS", str(digest_words))
+    _core(tmp_path, name, {"KEY_WORDS": key_words, "DIGEST_WORDS": digest_words})

@@ -172,3 +172,109 @@ hmac-sha256:
     DIGEST_WORDS:
       default: 4
       maximum: 4
+
+digest-rows:
+  _target_: dau_core.cores.CoreDefinition
+  name: digest-rows
+  kind: stream-infra
+  module: dau_digest_rows
+  source: dau_digest_rows.sv
+  source_package: dau_crypt.hdl
+  description: 'The intake and row queue of keccak-rows: KEY_WORDS-word rows go out to the hash one message at a time
+    with a ready handshake, and the leading DIGEST_WORDS words of each digest leave in row order.'
+  parameters:
+    KEY_WORDS:
+      default: 2
+    DIGEST_WORDS:
+      default: 4
+
+keccak-rows:
+  _target_: dau_core.cores.CoreDefinition
+  name: keccak-rows
+  kind: stream-infra
+  module: dau_keccak_rows
+  source: dau_keccak_rows.sv
+  source_package: dau_crypt.hdl
+  description: 'The row stage of keccak256 and sha3-256: a KEY_WORDS-word message absorbed into one block with the padding
+    byte PAD (1 for Keccak-256, 6 for SHA3-256), the 24 rounds of Keccak-f[1600] in a ring of 8 round units that a row
+    goes round 3 times, and the leading DIGEST_WORDS digest words out through digest-rows.'
+  depends:
+  - digest-rows
+  parameters:
+    KEY_WORDS:
+      default: 2
+      maximum: 16
+    DIGEST_WORDS:
+      default: 4
+      maximum: 4
+    PAD:
+      default: 1
+      choices: [1, 6]
+
+keccak256:
+  _target_: dau_core.cores.CoreDefinition
+  name: keccak256
+  kind: operator
+  module: dau_keccak256
+  source: dau_keccak256.sv
+  source_package: dau_crypt.hdl
+  description: 'Row stage: replaces each row''s key, its KEY_WORDS 64-bit words (8*KEY_WORDS bytes, packed little-endian),
+    with the leading DIGEST_WORDS words of the key''s Keccak-256 digest (the padding Ethereum uses), packed the same way.
+    A key of at most 128 bytes pads into one 136-byte block, so a row costs one Keccak-f[1600] permutation. The 24 rounds
+    run in a ring of 8 round units, 3 laps to a row, behind a row queue: one row out per row in, a row every max(KEY_WORDS,
+    DIGEST_WORDS, 3) cycles with a ready sink, and no state across rows. Silent on success. A row torn by input_last before
+    its last word is ERR_STREAM, reported once the rows already forwarded have left.'
+  depends:
+  - keccak-rows
+  golden: dau_crypt.keccak:keccak256_digest
+  bench: dau_crypt.tests.dau_keccak_tb
+  contract_kind: row-stream
+  record_words_param: KEY_WORDS
+  output_record_words_param: DIGEST_WORDS
+  # the default shape: a 16-byte key in and a 32-byte digest out are two
+  # words in and four out, so the output sets the pace
+  ingest:
+    rows: 1
+    per_cycles: 4
+  success_close_out: false
+  parameters:
+    KEY_WORDS:
+      default: 2
+      maximum: 16
+    DIGEST_WORDS:
+      default: 4
+      maximum: 4
+
+sha3-256:
+  _target_: dau_core.cores.CoreDefinition
+  name: sha3-256
+  kind: operator
+  module: dau_sha3_256
+  source: dau_sha3_256.sv
+  source_package: dau_crypt.hdl
+  description: 'Row stage: replaces each row''s key, its KEY_WORDS 64-bit words (8*KEY_WORDS bytes, packed little-endian),
+    with the leading DIGEST_WORDS words of the key''s SHA3-256 (FIPS 202) digest, packed the same way. A key of at most
+    128 bytes pads into one 136-byte block, so a row costs one Keccak-f[1600] permutation. The 24 rounds run in a ring of
+    8 round units, 3 laps to a row, behind a row queue: one row out per row in, a row every max(KEY_WORDS, DIGEST_WORDS,
+    3) cycles with a ready sink, and no state across rows. Silent on success. A row torn by input_last before its last
+    word is ERR_STREAM, reported once the rows already forwarded have left.'
+  depends:
+  - keccak-rows
+  golden: dau_crypt.keccak:sha3_256_digest
+  bench: dau_crypt.tests.dau_keccak_tb
+  contract_kind: row-stream
+  record_words_param: KEY_WORDS
+  output_record_words_param: DIGEST_WORDS
+  # the default shape: a 16-byte key in and a 32-byte digest out are two
+  # words in and four out, so the output sets the pace
+  ingest:
+    rows: 1
+    per_cycles: 4
+  success_close_out: false
+  parameters:
+    KEY_WORDS:
+      default: 2
+      maximum: 16
+    DIGEST_WORDS:
+      default: 4
+      maximum: 4

@@ -13,7 +13,8 @@ dau-crypt holds cryptographic cores for dau and the tiles that put them behind p
 
 - `sha256` replaces a fixed-width key of up to 48 bytes in each row with the leading words of the key's SHA-256 digest. Its rounds are a 64-stage pipeline, and it takes a row every `max(KEY_WORDS, DIGEST_WORDS)` cycles. `dau_crypt.sha256` is its golden and the packing of keys and digests into stream words.
 - `hmac-sha256` replaces a fixed-width message of up to 48 bytes in each row with the leading words of its HMAC-SHA256 under a key fixed for the job. The host computes the key's two SHA-256 midstates once with `dau_crypt.hmac_sha256.hmac_sha256_midstates` and sets them on the core's `cfg_inner` and `cfg_outer` config ports. A row costs two compressions, one from each midstate, in two 64-stage pipelines, and the core takes a row every `max(KEY_WORDS, DIGEST_WORDS)` cycles. The midstates are held in configuration registers for the life of a job.
-- `dau_crypt.sha256_expression` and `dau_crypt.hmac_sha256_expression` compute the same bytes as the two cores on the host, as polars expressions over a binary or 64-bit integer column. Polars has no SHA-256 expression of its own.
+- `keccak256` and `sha3-256` replace a fixed-width key of up to 128 bytes in each row with the leading words of its Keccak-256 (the Ethereum padding) or SHA3-256 digest. A row costs one Keccak-f[1600] permutation. The 24 rounds run in a ring of 8 round units that a row goes round 3 times, and the cores take a row every `max(KEY_WORDS, DIGEST_WORDS, 3)` cycles. `dau_crypt.keccak` holds their goldens.
+- `dau_crypt.sha256_expression`, `dau_crypt.hmac_sha256_expression`, `dau_crypt.keccak256_expression` and `dau_crypt.sha3_256_expression` compute the same bytes as the cores on the host, as polars expressions over a binary or 64-bit integer column. Polars has no digest expressions of its own.
 
 ## Documentation
 
