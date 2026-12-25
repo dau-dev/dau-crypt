@@ -48,7 +48,8 @@ module dau_digest_rows #(
     localparam logic [7:0] ERR_STREAM = 8'd2;
     // rows in flight: a hash holding more rows than this at its full rate
     // (its cycles inside over its cycles per row) is slowed by the queue.
-    // keccak-rows holds about 30 cycles' worth at a row every 3 cycles.
+    // keccak-rows holds about 30 cycles' worth at a row every 3 cycles, and
+    // sha256-two-block about 130 cycles' worth at a row every 7 or more.
     localparam int QUEUE = 32;
     localparam int QA = $clog2(QUEUE);
     localparam int WA = (KEY_WORDS > 1) ? $clog2(KEY_WORDS) : 1;

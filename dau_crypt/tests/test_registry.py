@@ -10,15 +10,21 @@ import pytest
 
 from dau_crypt import hmac_sha256, keccak, sha256
 
-CORES = {"sha256": sha256, "hmac-sha256": hmac_sha256, "keccak256": keccak, "sha3-256": keccak}
+CORES = {"sha256": sha256, "sha256-two-block": sha256, "hmac-sha256": hmac_sha256, "keccak256": keccak, "sha3-256": keccak}
 # the row stages the cores share, each with the stages it depends on: no
 # golden or bench of their own, since each core's bench simulates them
 SHARED = {"sha256-rows": (), "digest-rows": (), "keccak-rows": ("digest-rows",)}
-# the row stage each core is built on
-STAGE = {"sha256": "sha256-rows", "hmac-sha256": "sha256-rows", "keccak256": "keccak-rows", "sha3-256": "keccak-rows"}
+# the row stages each core is built on
+DEPENDS = {
+    "sha256": ("sha256-rows",),
+    "sha256-two-block": ("sha256-rows", "digest-rows"),
+    "hmac-sha256": ("sha256-rows",),
+    "keccak256": ("keccak-rows",),
+    "sha3-256": ("keccak-rows",),
+}
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
-UNMEASURED = frozenset({"keccak256", "sha3-256"})
+UNMEASURED = frozenset({"sha256-two-block", "keccak256", "sha3-256"})
 
 
 def test_the_group_composes_from_the_installed_entry_point() -> None:
@@ -67,4 +73,4 @@ def test_the_cores_share_their_row_stages() -> None:
         source = cores[name].source_path().read_text()
         assert set(re.findall(r"parameter\s+int\s+(\w+)", source)) == set(cores[name].parameters)
     for name in CORES:
-        assert cores[name].depends == (STAGE[name],)
+        assert cores[name].depends == DEPENDS[name]

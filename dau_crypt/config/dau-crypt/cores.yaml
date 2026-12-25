@@ -180,8 +180,8 @@ digest-rows:
   module: dau_digest_rows
   source: dau_digest_rows.sv
   source_package: dau_crypt.hdl
-  description: 'The intake and row queue of keccak-rows: KEY_WORDS-word rows go out to the hash one message at a time
-    with a ready handshake, and the leading DIGEST_WORDS words of each digest leave in row order.'
+  description: 'The intake and row queue of keccak-rows and sha256-two-block: KEY_WORDS-word rows go out to the hash
+    one message at a time with a ready handshake, and the leading DIGEST_WORDS words of each digest leave in row order.'
   parameters:
     KEY_WORDS:
       default: 2
@@ -275,6 +275,42 @@ sha3-256:
     KEY_WORDS:
       default: 2
       maximum: 16
+    DIGEST_WORDS:
+      default: 4
+      maximum: 4
+
+sha256-two-block:
+  _target_: dau_core.cores.CoreDefinition
+  name: sha256-two-block
+  kind: operator
+  module: dau_sha256_two_block
+  source: dau_sha256_two_block.sv
+  source_package: dau_crypt.hdl
+  description: 'Row stage: replaces each row''s key, its KEY_WORDS 64-bit words (8*KEY_WORDS bytes, packed little-endian),
+    with the leading DIGEST_WORDS words of the key''s SHA-256 digest, packed the same way. A key of 56 to 112 bytes pads
+    into two blocks, so a row costs two compressions. Both run in the one 64-round pipeline of sha256-rows, a row going
+    through it twice, behind a row queue: one row out per row in, a row every max(KEY_WORDS, DIGEST_WORDS) cycles with a
+    ready sink, and no state across rows. Silent on success. A row torn by input_last before its last word is ERR_STREAM,
+    reported once the rows already forwarded have left.'
+  depends:
+  - sha256-rows
+  - digest-rows
+  golden: dau_crypt.sha256:sha256_digest
+  bench: dau_crypt.tests.dau_sha256_two_block_tb
+  contract_kind: row-stream
+  record_words_param: KEY_WORDS
+  output_record_words_param: DIGEST_WORDS
+  # the default shape: a 64-byte key in and a 32-byte digest out are eight
+  # words in and four out, so the input sets the pace
+  ingest:
+    rows: 1
+    per_cycles: 8
+  success_close_out: false
+  parameters:
+    KEY_WORDS:
+      default: 8
+      minimum: 7
+      maximum: 14
     DIGEST_WORDS:
       default: 4
       maximum: 4

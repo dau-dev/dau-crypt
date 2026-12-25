@@ -10,10 +10,12 @@ from dau_crypt import (
     Keccak256Digest,
     Sha3_256Digest,
     Sha256Digest,
+    Sha256TwoBlockDigest,
     hmac_sha256_expression,
     keccak256_expression,
     sha3_256_expression,
     sha256_expression,
+    sha256_two_block_expression,
 )
 from dau_crypt.hmac_sha256 import hmac_sha256_digest, hmac_sha256_midstates
 from dau_crypt.keccak import keccak256_digest, sha3_256_digest
@@ -34,6 +36,13 @@ def test_the_sha256_expression_matches_the_golden(key_words: int, digest_words: 
     out = frame.select(sha256_expression(pl.col("id"), key_words, digest_words)).to_series()
     assert out.name == "id" and out.dtype == pl.Binary
     assert out.to_list() == [None if value is None else sha256_digest(value, digest_words) for value in frame["id"]]
+
+
+@pytest.mark.parametrize("key_words", range(7, 15))
+def test_the_sha256_two_block_expression_matches_the_golden(key_words: int) -> None:
+    frame = _frame(random.Random(key_words), key_words, rows=20)
+    out = frame.select(sha256_two_block_expression(pl.col("id"), key_words, key_words % 4 + 1)).to_series()
+    assert out.to_list() == [None if value is None else sha256_digest(value, key_words % 4 + 1) for value in frame["id"]]
 
 
 @pytest.mark.parametrize("key", KEYS)
@@ -80,8 +89,12 @@ def test_a_value_that_is_not_one_row_is_refused() -> None:
         Sha256Digest(7)
     with pytest.raises(ValueError, match="digest_words must be in"):
         HmacSha256Digest(1, 5, key=b"key")
-    with pytest.raises(ValueError, match=r"key_words must be in \[1, 16\]"):
+    with pytest.raises(ValueError, match=r"key_words must be in \[1, 16\] for keccak256"):
         Keccak256Digest(17)
+    with pytest.raises(ValueError, match=r"key_words must be in \[7, 14\] for sha256-two-block"):
+        Sha256TwoBlockDigest(6)
+    with pytest.raises(ValueError, match=r"key_words must be in \[7, 14\]"):
+        Sha256TwoBlockDigest(15)
     Sha3_256Digest(16)
 
 
@@ -97,6 +110,8 @@ def test_the_function_in_the_plan_names_its_core() -> None:
     assert pickle.loads(pickle.dumps(keyed)) == keyed
     assert "key" not in repr(keyed).replace("key_words", "")
     hmac_sha256_expression(pl.col("id"), b"key", 1).meta.serialize()
+    two_block = Sha256TwoBlockDigest(14, 2)
+    assert (two_block.core, two_block.parameters, two_block.config) == ("sha256-two-block", {"KEY_WORDS": 14, "DIGEST_WORDS": 2}, {})
     for keccak, name in ((Keccak256Digest(16, 1), "keccak256"), (Sha3_256Digest(16, 1), "sha3-256")):
         assert (keccak.core, keccak.parameters, keccak.config) == (name, {"KEY_WORDS": 16, "DIGEST_WORDS": 1}, {})
         assert pickle.loads(pickle.dumps(keccak)) == keccak

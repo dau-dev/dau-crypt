@@ -71,3 +71,13 @@ def test_keccak_shapes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: st
     monkeypatch.setenv("DAU_KECCAK_KEY_WORDS", str(key_words))
     monkeypatch.setenv("DAU_KECCAK_DIGEST_WORDS", str(digest_words))
     _core(tmp_path, name, {"KEY_WORDS": key_words, "DIGEST_WORDS": digest_words})
+
+
+@pytest.mark.parametrize(("key_words", "digest_words"), [(7, 1), (11, 2), (14, 3)])
+def test_sha256_two_block_shapes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, key_words: int, digest_words: int) -> None:
+    """The shortest key that needs two blocks, an odd middle shape, and the
+    longest key that pads into two blocks, with each digest width the default
+    shape does not cover."""
+    monkeypatch.setenv("DAU_SHA256_TWO_BLOCK_KEY_WORDS", str(key_words))
+    monkeypatch.setenv("DAU_SHA256_TWO_BLOCK_DIGEST_WORDS", str(digest_words))
+    _core(tmp_path, "sha256-two-block", {"KEY_WORDS": key_words, "DIGEST_WORDS": digest_words})

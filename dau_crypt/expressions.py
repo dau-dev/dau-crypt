@@ -2,19 +2,20 @@
 expressions.
 
 Polars has no digest expressions, so :func:`sha256_expression`,
-:func:`hmac_sha256_expression`, :func:`keccak256_expression` and
-:func:`sha3_256_expression` hash on the host through ``map_batches``, byte
-for byte what the ``sha256``, ``hmac-sha256``, ``keccak256`` and
-``sha3-256`` cores compute. All but Keccak-256 use ``hashlib``. It has no
-Keccak-256, so :func:`keccak256_expression` runs the permutation in Python,
-which is far slower. A value is a row's ``8 * key_words`` bytes: a binary value of
+:func:`sha256_two_block_expression`, :func:`hmac_sha256_expression`,
+:func:`keccak256_expression` and :func:`sha3_256_expression` hash on the
+host through ``map_batches``, byte for byte what the ``sha256``,
+``sha256-two-block``, ``hmac-sha256``, ``keccak256`` and ``sha3-256`` cores
+compute. All but Keccak-256 use ``hashlib``. It has no Keccak-256, so
+:func:`keccak256_expression` runs the permutation in Python, which is far
+slower. A value is a row's ``8 * key_words`` bytes: a binary value of
 exactly that length, or, with ``key_words`` 1, a 64-bit integer as its eight
 little-endian bytes, the stream word the core reads. The result is a binary
 column of the digest's leading ``8 * digest_words`` bytes. A null stays
 null.
 
 The function ``map_batches`` runs is a :class:`Sha256Digest`,
-:class:`HmacSha256Digest`, :class:`Keccak256Digest` or
+:class:`Sha256TwoBlockDigest`, :class:`HmacSha256Digest`, :class:`Keccak256Digest` or
 :class:`Sha3_256Digest`, and it is kept in the query plan. It names the
 core (``core``), the module parameters (``parameters``) and the config port
 values (``config``) a design would place the core with, so a compiler that
@@ -41,10 +42,12 @@ __all__ = (
     "Keccak256Digest",
     "Sha3_256Digest",
     "Sha256Digest",
+    "Sha256TwoBlockDigest",
     "hmac_sha256_expression",
     "keccak256_expression",
     "sha3_256_expression",
     "sha256_expression",
+    "sha256_two_block_expression",
 )
 
 _UINT64 = (1 << 64) - 1
@@ -70,12 +73,14 @@ def _rows(series: pl.Series, key_words: int) -> Iterator[bytes | None]:
 class _RowDigest:
     key_words: int
     digest_words: int = 4
-    # the longest row that pads into one block
+    core: ClassVar[str]
+    # the rows the core pads into its blocks
+    min_key_words: ClassVar[int] = 1
     max_key_words: ClassVar[int] = 6
 
     def __post_init__(self) -> None:
-        if not 1 <= self.key_words <= self.max_key_words:
-            raise ValueError(f"key_words must be in [1, {self.max_key_words}]: a longer row does not pad into one block, got {self.key_words}")
+        if not self.min_key_words <= self.key_words <= self.max_key_words:
+            raise ValueError(f"key_words must be in [{self.min_key_words}, {self.max_key_words}] for {self.core}, got {self.key_words}")
         if not 1 <= self.digest_words <= 4:
             raise ValueError(f"digest_words must be in [1, 4], got {self.digest_words}")
 
@@ -100,6 +105,17 @@ class Sha256Digest(_RowDigest):
     def __call__(self, series: pl.Series) -> pl.Series:
         digests = [None if row is None else sha256_digest(row, self.digest_words) for row in _rows(series, self.key_words)]
         return pl.Series(series.name, digests, dtype=pl.Binary)
+
+
+@dataclass(frozen=True)
+class Sha256TwoBlockDigest(Sha256Digest):
+    """The leading ``8 * digest_words`` bytes of each value's SHA-256, for
+    rows of 56 to 112 bytes, as the ``sha256-two-block`` core computes
+    them."""
+
+    core: ClassVar[str] = "sha256-two-block"
+    min_key_words: ClassVar[int] = 7
+    max_key_words: ClassVar[int] = 14
 
 
 @dataclass(frozen=True)
@@ -170,6 +186,12 @@ def sha256_expression(expr: pl.Expr, key_words: int, digest_words: int = 4) -> p
     """The leading ``8 * digest_words`` bytes of the SHA-256 of each value of
     ``expr``, a row of ``key_words`` 64-bit words."""
     return expr.map_batches(Sha256Digest(key_words, digest_words), return_dtype=pl.Binary)
+
+
+def sha256_two_block_expression(expr: pl.Expr, key_words: int, digest_words: int = 4) -> pl.Expr:
+    """The leading ``8 * digest_words`` bytes of the SHA-256 of each value of
+    ``expr``, a row of ``key_words`` 64-bit words, 7 to 14 of them."""
+    return expr.map_batches(Sha256TwoBlockDigest(key_words, digest_words), return_dtype=pl.Binary)
 
 
 def hmac_sha256_expression(expr: pl.Expr, key: bytes, key_words: int, digest_words: int = 4) -> pl.Expr:
