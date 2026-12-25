@@ -4,21 +4,23 @@ The cores in the `dau-crypt` group, declared in
 `dau_crypt/config/dau-crypt/cores.yaml`. Select the group with
 `+dau-crypt=cores`.
 
-All four cores are row stages with the same row contract. A row in is
+All five cores are row stages with the same row contract. A row in is
 `KEY_WORDS` 64-bit words, `8 * KEY_WORDS` bytes packed little-endian, the way
 a host buffer of fixed-width keys reads as `uint64`. The row out is the
 leading `DIGEST_WORDS` words of the digest, packed the same way. One row in
 is one row out, and no state is kept across rows. `dau_crypt.sha256` packs
 keys into stream words and unpacks digests from them.
 
-| Parameter      | Default | Range                                          | Meaning                                  |
-| -------------- | ------- | ---------------------------------------------- | ---------------------------------------- |
-| `KEY_WORDS`    | 2       | 1 to 6 (SHA-256 cores), 1 to 16 (Keccak cores) | Width of the row in, in 64-bit words     |
-| `DIGEST_WORDS` | 4       | 1 to 4                                         | Leading digest words kept in the row out |
+| Parameter      | Default | Range  | Meaning                                  |
+| -------------- | ------- | ------ | ---------------------------------------- |
+| `KEY_WORDS`    | 2       | 1 to 6 | Width of the row in, in 64-bit words     |
+| `DIGEST_WORDS` | 4       | 1 to 4 | Leading digest words kept in the row out |
 
-A row of at most 48 bytes pads into one 512-bit SHA-256 block, and a row of
-at most 128 bytes into one 136-byte Keccak block. All four cores are silent
-on success. A row torn by `input_last` before its last word is `ERR_STREAM`
+`KEY_WORDS` is 1 to 6 for `sha256` and `hmac-sha256`, 7 to 14 for
+`sha256-two-block` (default 8), and 1 to 16 for `keccak256` and `sha3-256`.
+A row of at most 48 bytes pads into one 512-bit SHA-256 block and a row of
+56 to 112 bytes into two. A row of at most 128 bytes pads into one 136-byte
+Keccak block. All five cores are silent on success. A row torn by `input_last` before its last word is `ERR_STREAM`
 (2), reported once the rows already forwarded have left.
 
 `sha256` and `hmac-sha256` share one row stage, `sha256-rows`
@@ -26,9 +28,15 @@ on success. A row torn by `input_last` before its last word is `ERR_STREAM`
 with one round to a stage, and the row queue. With a ready sink they take a
 row every `max(KEY_WORDS, DIGEST_WORDS)` cycles.
 
+`sha256-two-block` runs both of a row's compressions in one 64-round
+pipeline, the `dau_sha256_compress` module of `sha256-rows`, and takes its
+intake and row queue from `digest-rows` (`dau_digest_rows.sv`). A row goes
+through the pipeline twice, so with a ready sink the core takes a row every
+`max(KEY_WORDS, DIGEST_WORDS)` cycles, at least 7.
+
 `keccak256` and `sha3-256` share the row stage `keccak-rows`
-(`dau_keccak_rows.sv`), which takes its intake and row queue from
-`digest-rows` (`dau_digest_rows.sv`). The 24 rounds of Keccak-f[1600] run in
+(`dau_keccak_rows.sv`), which also takes its intake and row queue from
+`digest-rows`. The 24 rounds of Keccak-f[1600] run in
 a ring of 8 round units, and a row goes round 3 times. A row enters the ring
 only on every third cycle, so with a ready sink these cores take a row every
 `max(KEY_WORDS, DIGEST_WORDS, 3)` cycles.
@@ -41,6 +49,13 @@ in a lane by themselves.
 Replaces each row with the leading words of its SHA-256 digest. A row costs
 one compression. The golden is `dau_crypt.sha256:sha256_digest`, which calls
 `hashlib`.
+
+## `sha256-two-block`
+
+Replaces each row of 56 to 112 bytes with the leading words of its SHA-256
+digest. A row costs two compressions: the first from the SHA-256 IV over the
+first block, and the second from its result over the second block. The
+golden is `dau_crypt.sha256:sha256_digest`, the same as for `sha256`.
 
 ## `hmac-sha256`
 
@@ -87,8 +102,8 @@ golden is `dau_crypt.keccak:sha3_256_digest`, which calls `hashlib`.
 ## Resource points
 
 Out-of-context synthesis at the default parameters (`KEY_WORDS` 2,
-`DIGEST_WORDS` 4), all meeting timing. `keccak256` and `sha3-256` have not
-been synthesized yet, so they price no design. `sha256-rows` is counted inside each
+`DIGEST_WORDS` 4), all meeting timing. `sha256-two-block`, `keccak256` and
+`sha3-256` have not been synthesized yet, so they price no design. `sha256-rows` is counted inside each
 core.
 
 | Core          | Part                  | Clock (ns) | LUT    | FF     | WNS (ns) |
@@ -121,12 +136,13 @@ pseudonyms = frame.select(dau_crypt.hmac_sha256_expression(pl.col("customer_id")
 digests = frame.select(dau_crypt.sha256_expression(pl.col("customer_id"), key_words=1))
 ```
 
-| Function                                                       | Core          |
-| -------------------------------------------------------------- | ------------- |
-| `sha256_expression(expr, key_words, digest_words=4)`           | `sha256`      |
-| `hmac_sha256_expression(expr, key, key_words, digest_words=4)` | `hmac-sha256` |
-| `keccak256_expression(expr, key_words, digest_words=4)`        | `keccak256`   |
-| `sha3_256_expression(expr, key_words, digest_words=4)`         | `sha3-256`    |
+| Function                                                       | Core               |
+| -------------------------------------------------------------- | ------------------ |
+| `sha256_expression(expr, key_words, digest_words=4)`           | `sha256`           |
+| `sha256_two_block_expression(expr, key_words, digest_words=4)` | `sha256-two-block` |
+| `hmac_sha256_expression(expr, key, key_words, digest_words=4)` | `hmac-sha256`      |
+| `keccak256_expression(expr, key_words, digest_words=4)`        | `keccak256`        |
+| `sha3_256_expression(expr, key_words, digest_words=4)`         | `sha3-256`         |
 
 A value of `expr` is one row: a binary value of exactly `8 * key_words`
 bytes, or, with `key_words` 1, a 64-bit integer as its eight little-endian
@@ -135,7 +151,7 @@ an error. The result is a binary column of the leading `8 * digest_words`
 bytes of the digest, and a null stays null.
 
 The function given to `map_batches` is a `Sha256Digest`,
-`HmacSha256Digest`, `Keccak256Digest` or `Sha3_256Digest`, and polars keeps
+`Sha256TwoBlockDigest`, `HmacSha256Digest`, `Keccak256Digest` or `Sha3_256Digest`, and polars keeps
 it in the query plan. Its `core`,
 `parameters` and `config` attributes give the core, the module parameters
 and the config port values that a design would place the core with. For
