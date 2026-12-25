@@ -211,6 +211,9 @@
     <a href="#hmac-sha256">hmac-sha256</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
+    <a href="#resource-points">Resource points</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
     <a href="#host-expressions">Host expressions</a>
   </li>
 </ul>
@@ -289,6 +292,82 @@ the register window reads them back. Anyone who can read them can compute
 the HMAC of any message under the key. In a design that is not
 reconfigurable they are constants built into the bitstream. The core has no
 side-channel hardening.</p>
+</section>
+<section id="resource-points">
+<h2>Resource points<a class="headerlink" href="#resource-points" title="Link to this heading">¶</a></h2>
+<p>Out-of-context synthesis at the default parameters (<code class="docutils literal notranslate"><span class="pre">KEY_WORDS</span></code> 2,
+<code class="docutils literal notranslate"><span class="pre">DIGEST_WORDS</span></code> 4), all meeting timing. <code class="docutils literal notranslate"><span class="pre">sha256-rows</span></code> is counted inside each
+core.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Core</p></th>
+<th class="head"><p>Part</p></th>
+<th class="head"><p>Clock (ns)</p></th>
+<th class="head"><p>LUT</p></th>
+<th class="head"><p>FF</p></th>
+<th class="head"><p>WNS (ns)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7a200tfbg484-2</span></code></p></td>
+<td><p>8.0</p></td>
+<td><p>25,063</p></td>
+<td><p>23,369</p></td>
+<td><p>1.829</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+<td><p>6.66667</p></td>
+<td><p>25,084</p></td>
+<td><p>23,369</p></td>
+<td><p>2.428</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+<td><p>8.0</p></td>
+<td><p>25,024</p></td>
+<td><p>23,369</p></td>
+<td><p>3.761</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
+<td><p>8.0</p></td>
+<td><p>24,949</p></td>
+<td><p>23,365</p></td>
+<td><p>5.516</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7a200tfbg484-2</span></code></p></td>
+<td><p>8.0</p></td>
+<td><p>51,066</p></td>
+<td><p>48,369</p></td>
+<td><p>1.829</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+<td><p>6.66667</p></td>
+<td><p>51,097</p></td>
+<td><p>48,369</p></td>
+<td><p>2.428</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+<td><p>8.0</p></td>
+<td><p>51,095</p></td>
+<td><p>48,369</p></td>
+<td><p>3.761</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
+<td><p>8.0</p></td>
+<td><p>50,953</p></td>
+<td><p>48,357</p></td>
+<td><p>5.516</p></td>
+</tr>
+</tbody>
+</table>
+<p>Neither core uses block RAM or DSPs.</p>
 </section>
 <section id="host-expressions">
 <h2>Host expressions<a class="headerlink" href="#host-expressions" title="Link to this heading">¶</a></h2>
@@ -372,6 +451,9 @@ maps these expressions onto the cores yet, so a query runs them on the host.</p>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#hmac-sha256">hmac-sha256</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#resource-points">Resource points</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#host-expressions">Host expressions</a>
