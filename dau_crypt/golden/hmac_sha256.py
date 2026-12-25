@@ -8,7 +8,7 @@ message, then an outer one over the padded inner digest.
 
 A state is eight 32-bit words packed into one integer, ``H[i]`` at bits
 ``32 * i``, which is how the core's ``cfg_inner`` and ``cfg_outer`` ports
-read it. Rows are packed as for ``sha256`` (:mod:`dau_crypt.sha256`).
+read it. Rows are packed as for ``sha256`` (:mod:`dau_crypt.golden.sha256`).
 """
 
 from __future__ import annotations

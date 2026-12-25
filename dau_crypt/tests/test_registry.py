@@ -8,7 +8,7 @@ from importlib.util import find_spec
 
 import pytest
 
-from dau_crypt import hmac_sha256, keccak, sha256
+from dau_crypt.golden import hmac_sha256, keccak, sha256
 
 CORES = {"sha256": sha256, "sha256-two-block": sha256, "hmac-sha256": hmac_sha256, "keccak256": keccak, "sha3-256": keccak}
 # the row stages the cores share, each with the stages it depends on: no

@@ -19,7 +19,7 @@ from dau_core.config import load_config
 from dau_core.registry import core
 from dau_core.tests.cocotb_benches.rate_probe import assert_sustained_ingest
 
-from dau_crypt.sha256 import pack_keys, sha256_digest, unpack_digests
+from dau_crypt.golden.sha256 import pack_keys, sha256_digest, unpack_digests
 
 # the shape's defaults and the rate probe's floor are read from the registry
 load_config(["+dau-crypt=cores"])

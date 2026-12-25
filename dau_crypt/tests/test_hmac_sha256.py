@@ -4,7 +4,7 @@ import random
 
 import pytest
 
-from dau_crypt.hmac_sha256 import hmac_sha256_digest, hmac_sha256_midstates
+from dau_crypt.golden.hmac_sha256 import hmac_sha256_digest, hmac_sha256_midstates
 
 
 @pytest.mark.parametrize("key_bytes", [0, 1, 20, 32, 63, 64, 65, 100, 200])

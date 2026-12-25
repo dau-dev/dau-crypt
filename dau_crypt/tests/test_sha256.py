@@ -2,7 +2,7 @@ import hashlib
 
 import pytest
 
-from dau_crypt.sha256 import pack_keys, sha256_digest, unpack_digests
+from dau_crypt.golden.sha256 import pack_keys, sha256_digest, unpack_digests
 
 
 def test_a_key_packs_little_endian_into_words() -> None:

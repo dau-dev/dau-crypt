@@ -37,7 +37,7 @@ sha256:
     forwarded have left.'
   depends:
   - sha256-rows
-  golden: dau_crypt.sha256:sha256_digest
+  golden: dau_crypt.golden.sha256:sha256_digest
   bench: dau_crypt.tests.dau_sha256_tb
   # Measured 2026-12-24 via dau-build task=tasks/build/synthesize-cores, out of
   # context.
@@ -114,7 +114,7 @@ hmac-sha256:
     reported once the rows already forwarded have left.'
   depends:
   - sha256-rows
-  golden: dau_crypt.hmac_sha256:hmac_sha256_digest
+  golden: dau_crypt.golden.hmac_sha256:hmac_sha256_digest
   bench: dau_crypt.tests.dau_hmac_sha256_tb
   # Measured 2026-12-24 via dau-build task=tasks/build/synthesize-cores, out of
   # context.
@@ -226,7 +226,7 @@ keccak256:
     its last word is ERR_STREAM, reported once the rows already forwarded have left.'
   depends:
   - keccak-rows
-  golden: dau_crypt.keccak:keccak256_digest
+  golden: dau_crypt.golden.keccak:keccak256_digest
   bench: dau_crypt.tests.dau_keccak_tb
   contract_kind: row-stream
   record_words_param: KEY_WORDS
@@ -260,7 +260,7 @@ sha3-256:
     word is ERR_STREAM, reported once the rows already forwarded have left.'
   depends:
   - keccak-rows
-  golden: dau_crypt.keccak:sha3_256_digest
+  golden: dau_crypt.golden.keccak:sha3_256_digest
   bench: dau_crypt.tests.dau_keccak_tb
   contract_kind: row-stream
   record_words_param: KEY_WORDS
@@ -295,7 +295,7 @@ sha256-two-block:
   depends:
   - sha256-rows
   - digest-rows
-  golden: dau_crypt.sha256:sha256_digest
+  golden: dau_crypt.golden.sha256:sha256_digest
   bench: dau_crypt.tests.dau_sha256_two_block_tb
   contract_kind: row-stream
   record_words_param: KEY_WORDS

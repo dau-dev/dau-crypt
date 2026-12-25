@@ -1,0 +1,23 @@
+[package]
+name = "dau_crypt_py"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "dau_crypt"
+path = "rust/python/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+dau_crypt = { path = "./rust", version = "*" }
+polars = { version = "0.55", default-features = false }
+# the version pyo3-polars builds against; abi3 keeps the library to the stable ABI
+pyo3 = { version = "0.29", features = ["abi3"] }
+pyo3-polars = { version = "0.28", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_bytes = "0.11"
+
+[profile.release]
+panic = 'abort'
+lto = true
