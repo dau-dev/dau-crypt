@@ -16,7 +16,7 @@ CORES = {"sha256": sha256, "hmac-sha256": hmac_sha256}
 SHARED = ("sha256-rows",)
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
-UNMEASURED = frozenset(CORES)
+UNMEASURED: frozenset[str] = frozenset()
 
 
 def test_the_group_composes_from_the_installed_entry_point() -> None:
@@ -47,6 +47,8 @@ def test_the_cores_compose_under_this_packages_group(name: str) -> None:
     assert definition.bench is not None and find_spec(definition.bench) is not None
     if name in UNMEASURED:
         assert definition.resources is None and definition.measured_from is None
+    else:
+        assert definition.measured_from == definition.hdl_closure_digest(loaded_cores().get)
     source = definition.source_path().read_text()
     assert set(re.findall(r"parameter\s+int\s+(\w+)", source)) == set(definition.parameters)
 

@@ -58,6 +58,25 @@ the HMAC of any message under the key. In a design that is not
 reconfigurable they are constants built into the bitstream. The core has no
 side-channel hardening.
 
+## Resource points
+
+Out-of-context synthesis at the default parameters (`KEY_WORDS` 2,
+`DIGEST_WORDS` 4), all meeting timing. `sha256-rows` is counted inside each
+core.
+
+| Core          | Part                  | Clock (ns) | LUT    | FF     | WNS (ns) |
+| ------------- | --------------------- | ---------- | ------ | ------ | -------- |
+| `sha256`      | `xc7a200tfbg484-2`    | 8.0        | 25,063 | 23,369 | 1.829    |
+| `sha256`      | `xc7k325tffg900-2`    | 6.66667    | 25,084 | 23,369 | 2.428    |
+| `sha256`      | `xc7k325tffg900-2`    | 8.0        | 25,024 | 23,369 | 3.761    |
+| `sha256`      | `xcvu9p-flgb2104-2-i` | 8.0        | 24,949 | 23,365 | 5.516    |
+| `hmac-sha256` | `xc7a200tfbg484-2`    | 8.0        | 51,066 | 48,369 | 1.829    |
+| `hmac-sha256` | `xc7k325tffg900-2`    | 6.66667    | 51,097 | 48,369 | 2.428    |
+| `hmac-sha256` | `xc7k325tffg900-2`    | 8.0        | 51,095 | 48,369 | 3.761    |
+| `hmac-sha256` | `xcvu9p-flgb2104-2-i` | 8.0        | 50,953 | 48,357 | 5.516    |
+
+Neither core uses block RAM or DSPs.
+
 ## Host expressions
 
 Polars has no SHA-256 expression, so `dau_crypt` provides two that compute

@@ -39,6 +39,46 @@ sha256:
   - sha256-rows
   golden: dau_crypt.sha256:sha256_digest
   bench: dau_crypt.tests.dau_sha256_tb
+  # Measured 2026-12-24 via dau-build task=tasks/build/synthesize-cores, out of
+  # context.
+  measured_from: 1:626c8221ebd1bd79e9a13f95a68ca0697525c9c51773d36a2d589e1b26b6c1af
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 25063
+      ff: 23369
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.829
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 25084
+      ff: 23369
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.428
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 25024
+      ff: 23369
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.761
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 24949
+      ff: 23365
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.516
   contract_kind: row-stream
   record_words_param: KEY_WORDS
   output_record_words_param: DIGEST_WORDS
@@ -76,6 +116,46 @@ hmac-sha256:
   - sha256-rows
   golden: dau_crypt.hmac_sha256:hmac_sha256_digest
   bench: dau_crypt.tests.dau_hmac_sha256_tb
+  # Measured 2026-12-24 via dau-build task=tasks/build/synthesize-cores, out of
+  # context.
+  measured_from: 1:f3a5601715ca59ea69003b5c494de6c0f82f99eef36aa4f5ca921df9906b33f4
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 51066
+      ff: 48369
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.829
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 51097
+      ff: 48369
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.428
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 51095
+      ff: 48369
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.761
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 50953
+      ff: 48357
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.516
   contract_kind: row-stream
   record_words_param: KEY_WORDS
   output_record_words_param: DIGEST_WORDS
