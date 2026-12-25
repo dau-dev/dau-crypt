@@ -1,0 +1,22 @@
+dau_crypt.golden
+================
+
+.. py:module:: dau_crypt.golden
+
+.. autoapi-nested-parse::
+
+   The Python goldens the cores are checked against.
+
+
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/dau_crypt/golden/hmac_sha256/index
+   /autoapi/dau_crypt/golden/keccak/index
+   /autoapi/dau_crypt/golden/sha256/index
+
+

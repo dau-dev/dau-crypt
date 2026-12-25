@@ -10,6 +10,8 @@ Attributes
 .. autoapisummary::
 
    test_expressions.KEYS
+   test_expressions.IDS
+   test_expressions.CASES
 
 
 Functions
@@ -17,14 +19,18 @@ Functions
 
 .. autoapisummary::
 
-   test_expressions._frame
-   test_expressions.test_the_sha256_expression_matches_the_golden
-   test_expressions.test_the_sha256_two_block_expression_matches_the_golden
-   test_expressions.test_the_hmac_sha256_expression_matches_the_golden
-   test_expressions.test_the_keccak_expressions_match_the_goldens
+   test_expressions._sponge
+   test_expressions._keccak256
+   test_expressions._hmac_sha256
+   test_expressions._values
+   test_expressions.test_the_sponge_matches_hashlib_through_sha3_256
+   test_expressions.test_a_binary_value_is_hashed_as_its_bytes
    test_expressions.test_a_64_bit_integer_is_the_word_the_core_reads
-   test_expressions.test_a_value_that_is_not_one_row_is_refused
-   test_expressions.test_the_function_in_the_plan_names_its_core
+   test_expressions.test_an_empty_column_is_an_empty_digest_column
+   test_expressions.test_another_dtype_is_refused_by_name
+   test_expressions._plugins
+   test_expressions.test_the_plan_names_the_function_and_the_key
+   test_expressions.test_calling_without_the_library_says_it_is_not_built
 
 
 Module Contents
@@ -32,27 +38,43 @@ Module Contents
 
 .. py:data:: KEYS
 
-.. py:function:: _frame(rng: random.Random, key_words: int, rows: int = 50) -> polars.DataFrame
+.. py:data:: IDS
 
-.. py:function:: test_the_sha256_expression_matches_the_golden(key_words: int, digest_words: int) -> None
+.. py:function:: _sponge(data: bytes, pad: int) -> bytes
 
-.. py:function:: test_the_sha256_two_block_expression_matches_the_golden(key_words: int) -> None
+   Keccak-256 or SHA3-256 of a message of any length, absorbed block by
+   block through the golden's permutation.
 
-.. py:function:: test_the_hmac_sha256_expression_matches_the_golden(key: bytes, key_words: int, digest_words: int) -> None
 
-.. py:function:: test_the_keccak_expressions_match_the_goldens(expression, golden, key_words: int, digest_words: int) -> None
+.. py:function:: _keccak256(data: bytes) -> bytes
 
-.. py:function:: test_a_64_bit_integer_is_the_word_the_core_reads() -> None
+.. py:function:: _hmac_sha256(key: bytes)
 
-   An integer column is hashed as the little-endian bytes of the one
+.. py:function:: _values(seed: int, rows: int = 400) -> list[bytes | None]
+
+.. py:data:: CASES
+
+.. py:function:: test_the_sponge_matches_hashlib_through_sha3_256() -> None
+
+.. py:function:: test_a_binary_value_is_hashed_as_its_bytes(function, golden) -> None
+
+.. py:function:: test_a_64_bit_integer_is_the_word_the_core_reads(function, golden, dtype) -> None
+
+   An integer is hashed as the eight little-endian bytes of the one
    stream word a row of it stages to.
 
 
-.. py:function:: test_a_value_that_is_not_one_row_is_refused() -> None
+.. py:function:: test_an_empty_column_is_an_empty_digest_column(function, golden) -> None
 
-.. py:function:: test_the_function_in_the_plan_names_its_core() -> None
+.. py:function:: test_another_dtype_is_refused_by_name(name: str) -> None
 
-   What a compiler reads from the plan: the function pickles with the
-   plan, and it names the core, the parameters and the config literals.
+.. py:function:: _plugins(lazy: polars.LazyFrame) -> list[dict]
 
+.. py:function:: test_the_plan_names_the_function_and_the_key() -> None
+
+   What a compiler reads from the plan: a plugin node whose symbol is the
+   function, and for HMAC the key among its keyword arguments.
+
+
+.. py:function:: test_calling_without_the_library_says_it_is_not_built(monkeypatch, tmp_path) -> None
 

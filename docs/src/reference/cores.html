@@ -128,23 +128,36 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <details class="fd-folder">
+      <summary class="fd-folder-summary" title="Toggle section: dau_crypt.golden">
+        <a class="fd-link" href="../../../autoapi/dau_crypt/golden/index.html">
+          <span class="fd-link-text">dau_crypt.golden</span>
+        </a>
+        <span class="fd-folder-marker" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="fd-icon "><path d="m6 9 6 6 6-6"/></svg></span>
+      </summary>
+      
+<ul class="fd-tree">
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_crypt/golden/hmac_sha256/index.html">
+      <span class="fd-link-text">dau_crypt.golden.hmac_sha256</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_crypt/golden/keccak/index.html">
+      <span class="fd-link-text">dau_crypt.golden.keccak</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_crypt/golden/sha256/index.html">
+      <span class="fd-link-text">dau_crypt.golden.sha256</span>
+    </a>
+  </li>
+</ul>
+    </details>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_crypt/hdl/index.html">
       <span class="fd-link-text">dau_crypt.hdl</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
-    <a class="fd-link" href="../../../autoapi/dau_crypt/hmac_sha256/index.html">
-      <span class="fd-link-text">dau_crypt.hmac_sha256</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
-    <a class="fd-link" href="../../../autoapi/dau_crypt/keccak/index.html">
-      <span class="fd-link-text">dau_crypt.keccak</span>
-    </a>
-  </li>
-  <li class="fd-tree-item">
-    <a class="fd-link" href="../../../autoapi/dau_crypt/sha256/index.html">
-      <span class="fd-link-text">dau_crypt.sha256</span>
     </a>
   </li>
 </ul>
@@ -261,7 +274,7 @@
 <code class="docutils literal notranslate"><span class="pre">KEY_WORDS</span></code> 64-bit words, <code class="docutils literal notranslate"><span class="pre">8</span> <span class="pre">*</span> <span class="pre">KEY_WORDS</span></code> bytes packed little-endian, the way
 a host buffer of fixed-width keys reads as <code class="docutils literal notranslate"><span class="pre">uint64</span></code>. The row out is the
 leading <code class="docutils literal notranslate"><span class="pre">DIGEST_WORDS</span></code> words of the digest, packed the same way. One row in
-is one row out, and no state is kept across rows. <code class="docutils literal notranslate"><span class="pre">dau_crypt.sha256</span></code> packs
+is one row out, and no state is kept across rows. <code class="docutils literal notranslate"><span class="pre">dau_crypt.golden.sha256</span></code> packs
 keys into stream words and unpacks digests from them.</p>
 <table class="docutils align-default">
 <thead>
@@ -310,7 +323,7 @@ in a lane by themselves.</p>
 <section id="sha256">
 <h2><code class="docutils literal notranslate"><span class="pre">sha256</span></code><a class="headerlink" href="#sha256" title="Link to this heading">¶</a></h2>
 <p>Replaces each row with the leading words of its SHA-256 digest. A row costs
-one compression. The golden is <code class="docutils literal notranslate"><span class="pre">dau_crypt.sha256:sha256_digest</span></code>, which calls
+one compression. The golden is <code class="docutils literal notranslate"><span class="pre">dau_crypt.golden.sha256:sha256_digest</span></code>, which calls
 <code class="docutils literal notranslate"><span class="pre">hashlib</span></code>.</p>
 </section>
 <section id="sha256-two-block">
@@ -318,7 +331,7 @@ one compression. The golden is <code class="docutils literal notranslate"><span 
 <p>Replaces each row of 56 to 112 bytes with the leading words of its SHA-256
 digest. A row costs two compressions: the first from the SHA-256 IV over the
 first block, and the second from its result over the second block. The
-golden is <code class="docutils literal notranslate"><span class="pre">dau_crypt.sha256:sha256_digest</span></code>, the same as for <code class="docutils literal notranslate"><span class="pre">sha256</span></code>.</p>
+golden is <code class="docutils literal notranslate"><span class="pre">dau_crypt.golden.sha256:sha256_digest</span></code>, the same as for <code class="docutils literal notranslate"><span class="pre">sha256</span></code>.</p>
 </section>
 <section id="hmac-sha256">
 <h2><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code><a class="headerlink" href="#hmac-sha256" title="Link to this heading">¶</a></h2>
@@ -330,9 +343,9 @@ separate 64-round pipelines in series, so the rate is the same as <code class="d
 SHA-256 state after compressing the key’s ipad block, and <code class="docutils literal notranslate"><span class="pre">cfg_outer</span></code> the
 state after its opad block, each with <code class="docutils literal notranslate"><span class="pre">H[i]</span></code> at bits <code class="docutils literal notranslate"><span class="pre">32</span> <span class="pre">*</span> <span class="pre">i</span></code>. The host
 computes them once per key with
-<code class="docutils literal notranslate"><span class="pre">dau_crypt.hmac_sha256:hmac_sha256_midstates</span></code>. A key longer than 64 bytes is
+<code class="docutils literal notranslate"><span class="pre">dau_crypt.golden.hmac_sha256:hmac_sha256_midstates</span></code>. A key longer than 64 bytes is
 hashed first, as RFC 2104 specifies. The golden,
-<code class="docutils literal notranslate"><span class="pre">dau_crypt.hmac_sha256:hmac_sha256_digest</span></code>, computes a row from the two
+<code class="docutils literal notranslate"><span class="pre">dau_crypt.golden.hmac_sha256:hmac_sha256_digest</span></code>, computes a row from the two
 states the way the core does, and the tests check it against Python’s
 <code class="docutils literal notranslate"><span class="pre">hmac</span></code>.</p>
 <p>The ports are read as each row passes, so they must not change while rows
@@ -349,7 +362,7 @@ side-channel hardening.</p>
 <p>Replaces each row with the leading words of its Keccak-256 digest, the
 original Keccak padding (first padding byte 0x01) that Ethereum uses. A row
 costs one Keccak-f[1600] permutation. The golden is
-<code class="docutils literal notranslate"><span class="pre">dau_crypt.keccak:keccak256_digest</span></code>. <code class="docutils literal notranslate"><span class="pre">hashlib</span></code> has no Keccak-256, so the
+<code class="docutils literal notranslate"><span class="pre">dau_crypt.golden.keccak:keccak256_digest</span></code>. <code class="docutils literal notranslate"><span class="pre">hashlib</span></code> has no Keccak-256, so the
 golden runs the permutation in Python. The tests check it against published
 Keccak-256 digests, and against <code class="docutils literal notranslate"><span class="pre">hashlib</span></code> through SHA3-256, which differs
 only in the padding byte.</p>
@@ -358,7 +371,7 @@ only in the padding byte.</p>
 <h2><code class="docutils literal notranslate"><span class="pre">sha3-256</span></code><a class="headerlink" href="#sha3-256" title="Link to this heading">¶</a></h2>
 <p>Replaces each row with the leading words of its SHA3-256 (FIPS 202) digest
 (first padding byte 0x06). A row costs one Keccak-f[1600] permutation. The
-golden is <code class="docutils literal notranslate"><span class="pre">dau_crypt.keccak:sha3_256_digest</span></code>, which calls <code class="docutils literal notranslate"><span class="pre">hashlib</span></code>.</p>
+golden is <code class="docutils literal notranslate"><span class="pre">dau_crypt.golden.keccak:sha3_256_digest</span></code>, which calls <code class="docutils literal notranslate"><span class="pre">hashlib</span></code>.</p>
 </section>
 <section id="resource-points">
 <h2>Resource points<a class="headerlink" href="#resource-points" title="Link to this heading">¶</a></h2>
@@ -439,56 +452,92 @@ core.</p>
 </section>
 <section id="host-expressions">
 <h2>Host expressions<a class="headerlink" href="#host-expressions" title="Link to this heading">¶</a></h2>
-<p>Polars has no digest expressions, so <code class="docutils literal notranslate"><span class="pre">dau_crypt</span></code> provides one for each core.
-Each computes on the host, through <code class="docutils literal notranslate"><span class="pre">map_batches</span></code>, the bytes its core
-computes. All but <code class="docutils literal notranslate"><span class="pre">keccak256_expression</span></code> use <code class="docutils literal notranslate"><span class="pre">hashlib</span></code>, and
-<code class="docutils literal notranslate"><span class="pre">keccak256_expression</span></code> runs the permutation in Python, which is far slower:</p>
+<p>Polars has no digest expressions, so <code class="docutils literal notranslate"><span class="pre">dau_crypt</span></code> provides one for each
+digest the cores compute. Each is a native polars expression, also called an
+expression plugin: a function in the library compiled from <code class="docutils literal notranslate"><span class="pre">rust/</span></code> with the
+RustCrypto <code class="docutils literal notranslate"><span class="pre">sha2</span></code>, <code class="docutils literal notranslate"><span class="pre">sha3</span></code> and <code class="docutils literal notranslate"><span class="pre">hmac</span></code> crates, which polars calls on the host
+with no card and no other dau package. The query plan records it as an
+<code class="docutils literal notranslate"><span class="pre">FfiPlugin</span></code> node whose <code class="docutils literal notranslate"><span class="pre">symbol</span></code> is the function’s name and whose <code class="docutils literal notranslate"><span class="pre">kwargs</span></code>
+are its keyword arguments, so a compiler that reads the plan can tell which
+digest a query computes. No tile maps these expressions onto the cores yet,
+so a query runs them on the host.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">dau_crypt</span>
 
 <span class="n">frame</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"customer_id"</span><span class="p">:</span> <span class="p">[</span><span class="mi">17</span><span class="p">,</span> <span class="mi">42</span><span class="p">,</span> <span class="kc">None</span><span class="p">]})</span>
-<span class="n">pseudonyms</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">dau_crypt</span><span class="o">.</span><span class="n">hmac_sha256_expression</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">),</span> <span class="sa">b</span><span class="s2">"secret key"</span><span class="p">,</span> <span class="n">key_words</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">digest_words</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
-<span class="n">digests</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">dau_crypt</span><span class="o">.</span><span class="n">sha256_expression</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">),</span> <span class="n">key_words</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+<span class="n">pseudonyms</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">dau_crypt</span><span class="o">.</span><span class="n">hmac_sha256</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"secret key"</span><span class="p">))</span>
+<span class="n">digests</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="n">dau_crypt</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">)))</span>
 </pre></div>
 </div>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Function</p></th>
-<th class="head"><p>Core</p></th>
+<th class="head"><p>Digest</p></th>
+<th class="head"><p>Cores with the same digest</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256_expression(expr,</span> <span class="pre">key_words,</span> <span class="pre">digest_words=4)</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256(expr)</span></code></p></td>
+<td><p>SHA-256</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code>, <code class="docutils literal notranslate"><span class="pre">sha256-two-block</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha256_two_block_expression(expr,</span> <span class="pre">key_words,</span> <span class="pre">digest_words=4)</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">sha256-two-block</span></code></p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hmac_sha256_expression(expr,</span> <span class="pre">key,</span> <span class="pre">key_words,</span> <span class="pre">digest_words=4)</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hmac_sha256(expr,</span> <span class="pre">key)</span></code></p></td>
+<td><p>HMAC-SHA256 under <code class="docutils literal notranslate"><span class="pre">key</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">keccak256_expression(expr,</span> <span class="pre">key_words,</span> <span class="pre">digest_words=4)</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">keccak256(expr)</span></code></p></td>
+<td><p>Keccak-256 (Ethereum padding)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">keccak256</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha3_256_expression(expr,</span> <span class="pre">key_words,</span> <span class="pre">digest_words=4)</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha3_256(expr)</span></code></p></td>
+<td><p>SHA3-256</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">sha3-256</span></code></p></td>
 </tr>
 </tbody>
 </table>
-<p>A value of <code class="docutils literal notranslate"><span class="pre">expr</span></code> is one row: a binary value of exactly <code class="docutils literal notranslate"><span class="pre">8</span> <span class="pre">*</span> <span class="pre">key_words</span></code>
-bytes, or, with <code class="docutils literal notranslate"><span class="pre">key_words</span></code> 1, a 64-bit integer as its eight little-endian
-bytes, which is the stream word the core reads. Any other length or type is
-an error. The result is a binary column of the leading <code class="docutils literal notranslate"><span class="pre">8</span> <span class="pre">*</span> <span class="pre">digest_words</span></code>
-bytes of the digest, and a null stays null.</p>
-<p>The function given to <code class="docutils literal notranslate"><span class="pre">map_batches</span></code> is a <code class="docutils literal notranslate"><span class="pre">Sha256Digest</span></code>,
-<code class="docutils literal notranslate"><span class="pre">Sha256TwoBlockDigest</span></code>, <code class="docutils literal notranslate"><span class="pre">HmacSha256Digest</span></code>, <code class="docutils literal notranslate"><span class="pre">Keccak256Digest</span></code> or <code class="docutils literal notranslate"><span class="pre">Sha3_256Digest</span></code>, and polars keeps
-it in the query plan. Its <code class="docutils literal notranslate"><span class="pre">core</span></code>,
-<code class="docutils literal notranslate"><span class="pre">parameters</span></code> and <code class="docutils literal notranslate"><span class="pre">config</span></code> attributes give the core, the module parameters
-and the config port values that a design would place the core with. For
-HMAC the config values are the key’s two midstates as 256-bit literals. The
-key is part of the expression, so it is also in any serialized plan. No tile
-maps these expressions onto the cores yet, so a query runs them on the host.</p>
+<p><code class="docutils literal notranslate"><span class="pre">expr</span></code> is a polars expression or a column name. A Binary value of any length
+is hashed as its bytes, and an Int64 or UInt64 value as its eight
+little-endian bytes, which is the stream word the cores read. Any other dtype
+is an error that gives the dtype. The result is a Binary column of the full
+32-byte digest, and a null stays null. The HMAC key is one of the plugin’s
+keyword arguments, so it is in any serialized plan.</p>
+<p>The compiled library is built into the package directory, as
+<code class="docutils literal notranslate"><span class="pre">dau_crypt.abi3.so</span></code> on Linux and macOS and <code class="docutils literal notranslate"><span class="pre">dau_crypt.pyd</span></code> on Windows.
+<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">dau_crypt</span></code>, the config group and the goldens work without it. Calling
+one of the four functions without it raises an <code class="docutils literal notranslate"><span class="pre">ImportError</span></code> saying that the
+native library is not built.</p>
+<p>Host time per row, for 6,000,000 random 32-byte Binary values with polars
+2.2.0 on an Apple M5 Pro (18 cores), best of five runs. <code class="docutils literal notranslate"><span class="pre">DataFrame.select</span></code>
+runs the expression on one thread over a column of one chunk, and the
+streaming engine (<code class="docutils literal notranslate"><span class="pre">collect(engine=&quot;streaming&quot;)</span></code>) splits the column across
+its 18 threads.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Function</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">DataFrame.select</span></code> (ns/row)</p></th>
+<th class="head"><p>Streaming engine (ns/row)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p>17.9</p></td>
+<td><p>1.6</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hmac_sha256</span></code></p></td>
+<td><p>36.0</p></td>
+<td><p>2.9</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">keccak256</span></code></p></td>
+<td><p>121.1</p></td>
+<td><p>8.6</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha3_256</span></code></p></td>
+<td><p>121.2</p></td>
+<td><p>8.1</p></td>
+</tr>
+</tbody>
+</table>
 </section>
 </section>
 

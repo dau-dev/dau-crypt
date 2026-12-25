@@ -14,7 +14,10 @@ make develop
 ```
 
 `make develop` installs the package in editable mode with its development
-dependencies, which include `dau-sim` and `cocotb` for the benches. `make`
+dependencies, which include `dau-sim` and `cocotb` for the benches. It also
+compiles the library of polars expressions from `rust/` into the package
+directory, so it needs a Rust toolchain, and it installs `rustfmt`, `clippy`,
+`cargo-nextest` and `cargo-llvm-cov` for the Rust lints and tests. `make`
 with no arguments lists the targets.
 
 The benches need Verilator on `PATH`, as `verilator` or `verilator-cli`.
@@ -23,11 +26,15 @@ Nothing in this repository needs Vivado.
 ## Lint, type-check, test
 
 ```bash
-make lint       # ruff, mdformat and codespell
+make lint       # clippy, rustfmt, ruff, mdformat and codespell
 make checks     # distribution check and ty
-make coverage   # the suite, with coverage
+make coverage   # the Python suite and the Rust tests, with coverage
 python -m pytest -v -rs dau_crypt/tests/test_benches.py   # the cocotb benches
 ```
+
+After a change under `rust/`, rebuild the library with `make build` or
+`make develop` before running the Python tests. They call the library in the
+package directory, which is the one built last.
 
 `dau_crypt/tests/test_benches.py` builds and simulates the bench of each
 operator core in the `dau-crypt` group. It skips when Verilator is missing, so check the

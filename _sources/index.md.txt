@@ -28,11 +28,11 @@ Cryptographic cores and software for dau: hashes, keyed hashes, checksums and ci
 
 dau-crypt holds cryptographic cores for dau and the tiles that put them behind polars expressions: digests, keyed hashes, checksums and ciphers over columns. They are declared in `dau_crypt/config/dau-crypt/cores.yaml`. Select the group with `+dau-crypt=cores` to compose them next to dau-core's palette.
 
-- `sha256` replaces a fixed-width key of up to 48 bytes in each row with the leading words of the key's SHA-256 digest. Its rounds are a 64-stage pipeline, and it takes a row every `max(KEY_WORDS, DIGEST_WORDS)` cycles. `dau_crypt.sha256` is its golden and the packing of keys and digests into stream words.
+- `sha256` replaces a fixed-width key of up to 48 bytes in each row with the leading words of the key's SHA-256 digest. Its rounds are a 64-stage pipeline, and it takes a row every `max(KEY_WORDS, DIGEST_WORDS)` cycles. `dau_crypt.golden.sha256` is its golden and the packing of keys and digests into stream words.
 - `sha256-two-block` replaces a fixed-width key of 56 to 112 bytes in each row with the leading words of the key's SHA-256 digest. A row costs two compressions, both in one 64-stage pipeline that a row goes through twice, and the core takes a row every `max(KEY_WORDS, DIGEST_WORDS)` cycles.
-- `hmac-sha256` replaces a fixed-width message of up to 48 bytes in each row with the leading words of its HMAC-SHA256 under a key fixed for the job. The host computes the key's two SHA-256 midstates once with `dau_crypt.hmac_sha256.hmac_sha256_midstates` and sets them on the core's `cfg_inner` and `cfg_outer` config ports. A row costs two compressions, one from each midstate, in two 64-stage pipelines, and the core takes a row every `max(KEY_WORDS, DIGEST_WORDS)` cycles. The midstates are held in configuration registers for the life of a job.
-- `keccak256` and `sha3-256` replace a fixed-width key of up to 128 bytes in each row with the leading words of its Keccak-256 (the Ethereum padding) or SHA3-256 digest. A row costs one Keccak-f[1600] permutation. The 24 rounds run in a ring of 8 round units that a row goes round 3 times, and the cores take a row every `max(KEY_WORDS, DIGEST_WORDS, 3)` cycles. `dau_crypt.keccak` holds their goldens.
-- `dau_crypt.sha256_expression`, `dau_crypt.sha256_two_block_expression`, `dau_crypt.hmac_sha256_expression`, `dau_crypt.keccak256_expression` and `dau_crypt.sha3_256_expression` compute the same bytes as the cores on the host, as polars expressions over a binary or 64-bit integer column. Polars has no digest expressions of its own.
+- `hmac-sha256` replaces a fixed-width message of up to 48 bytes in each row with the leading words of its HMAC-SHA256 under a key fixed for the job. The host computes the key's two SHA-256 midstates once with `dau_crypt.golden.hmac_sha256.hmac_sha256_midstates` and sets them on the core's `cfg_inner` and `cfg_outer` config ports. A row costs two compressions, one from each midstate, in two 64-stage pipelines, and the core takes a row every `max(KEY_WORDS, DIGEST_WORDS)` cycles. The midstates are held in configuration registers for the life of a job.
+- `keccak256` and `sha3-256` replace a fixed-width key of up to 128 bytes in each row with the leading words of its Keccak-256 (the Ethereum padding) or SHA3-256 digest. A row costs one Keccak-f[1600] permutation. The 24 rounds run in a ring of 8 round units that a row goes round 3 times, and the cores take a row every `max(KEY_WORDS, DIGEST_WORDS, 3)` cycles. `dau_crypt.golden.keccak` holds their goldens.
+- `dau_crypt.sha256`, `dau_crypt.hmac_sha256`, `dau_crypt.keccak256` and `dau_crypt.sha3_256` compute the same digests on the host, as native polars expressions over a Binary column of any length or a 64-bit integer column. Each returns the full 32-byte digest. Polars has no digest expressions of its own.
 
 ## Documentation
 
@@ -60,6 +60,8 @@ git clone https://github.com/dau-dev/dau-crypt.git
 cd dau-crypt
 pip install -e ".[develop]"
 ```
+
+Building from source compiles the polars expressions, so it needs a Rust toolchain.
 
 > [!NOTE]
 > This library was generated using [copier](https://copier.readthedocs.io/en/stable/) from the [Base Python Project Template repository](https://github.com/python-project-templates/base).

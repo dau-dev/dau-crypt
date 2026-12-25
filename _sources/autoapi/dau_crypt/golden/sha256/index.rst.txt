@@ -1,7 +1,7 @@
-dau_crypt.sha256
-================
+dau_crypt.golden.sha256
+=======================
 
-.. py:module:: dau_crypt.sha256
+.. py:module:: dau_crypt.golden.sha256
 
 .. autoapi-nested-parse::
 
@@ -19,9 +19,9 @@ Functions
 
 .. autoapisummary::
 
-   dau_crypt.sha256.sha256_digest
-   dau_crypt.sha256.pack_keys
-   dau_crypt.sha256.unpack_digests
+   dau_crypt.golden.sha256.sha256_digest
+   dau_crypt.golden.sha256.pack_keys
+   dau_crypt.golden.sha256.unpack_digests
 
 
 Module Contents
