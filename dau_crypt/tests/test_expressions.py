@@ -5,8 +5,18 @@ import polars as pl
 import pytest
 from dau_core.composition import sized_literal
 
-from dau_crypt import HmacSha256Digest, Sha256Digest, hmac_sha256_expression, sha256_expression
+from dau_crypt import (
+    HmacSha256Digest,
+    Keccak256Digest,
+    Sha3_256Digest,
+    Sha256Digest,
+    hmac_sha256_expression,
+    keccak256_expression,
+    sha3_256_expression,
+    sha256_expression,
+)
 from dau_crypt.hmac_sha256 import hmac_sha256_digest, hmac_sha256_midstates
+from dau_crypt.keccak import keccak256_digest, sha3_256_digest
 from dau_crypt.sha256 import pack_keys, sha256_digest
 
 KEYS = [b"", b"customer-id-key", bytes(range(64)), b"k" * 100]
@@ -36,6 +46,15 @@ def test_the_hmac_sha256_expression_matches_the_golden(key: bytes, key_words: in
     assert out.to_list() == [None if value is None else hmac_sha256_digest(value, inner, outer, digest_words) for value in frame["id"]]
 
 
+@pytest.mark.parametrize(("expression", "golden"), [(keccak256_expression, keccak256_digest), (sha3_256_expression, sha3_256_digest)])
+@pytest.mark.parametrize(("key_words", "digest_words"), [(1, 1), (2, 4), (5, 2), (16, 3)])
+def test_the_keccak_expressions_match_the_goldens(expression, golden, key_words: int, digest_words: int) -> None:
+    frame = _frame(random.Random(10 * key_words + digest_words), key_words, rows=20)
+    out = frame.select(expression(pl.col("id"), key_words, digest_words)).to_series()
+    assert out.name == "id" and out.dtype == pl.Binary
+    assert out.to_list() == [None if value is None else golden(value, digest_words) for value in frame["id"]]
+
+
 def test_a_64_bit_integer_is_the_word_the_core_reads() -> None:
     """An integer column is hashed as the little-endian bytes of the one
     stream word a row of it stages to."""
@@ -61,6 +80,9 @@ def test_a_value_that_is_not_one_row_is_refused() -> None:
         Sha256Digest(7)
     with pytest.raises(ValueError, match="digest_words must be in"):
         HmacSha256Digest(1, 5, key=b"key")
+    with pytest.raises(ValueError, match=r"key_words must be in \[1, 16\]"):
+        Keccak256Digest(17)
+    Sha3_256Digest(16)
 
 
 def test_the_function_in_the_plan_names_its_core() -> None:
@@ -75,3 +97,6 @@ def test_the_function_in_the_plan_names_its_core() -> None:
     assert pickle.loads(pickle.dumps(keyed)) == keyed
     assert "key" not in repr(keyed).replace("key_words", "")
     hmac_sha256_expression(pl.col("id"), b"key", 1).meta.serialize()
+    for keccak, name in ((Keccak256Digest(16, 1), "keccak256"), (Sha3_256Digest(16, 1), "sha3-256")):
+        assert (keccak.core, keccak.parameters, keccak.config) == (name, {"KEY_WORDS": 16, "DIGEST_WORDS": 1}, {})
+        assert pickle.loads(pickle.dumps(keccak)) == keccak
