@@ -8,8 +8,8 @@ All five cores are row stages with the same row contract. A row in is
 `KEY_WORDS` 64-bit words, `8 * KEY_WORDS` bytes packed little-endian, the way
 a host buffer of fixed-width keys reads as `uint64`. The row out is the
 leading `DIGEST_WORDS` words of the digest, packed the same way. One row in
-is one row out, and no state is kept across rows. The `dau_crypt.sha256`
-module packs keys into stream words and unpacks digests from them.
+is one row out, and no state is kept across rows. `dau_crypt.golden.sha256` packs
+keys into stream words and unpacks digests from them.
 
 | Parameter      | Default | Range  | Meaning                                  |
 | -------------- | ------- | ------ | ---------------------------------------- |
@@ -47,7 +47,7 @@ in a lane by themselves.
 ## `sha256`
 
 Replaces each row with the leading words of its SHA-256 digest. A row costs
-one compression. The golden is `dau_crypt.sha256:sha256_digest`, which calls
+one compression. The golden is `dau_crypt.golden.sha256:sha256_digest`, which calls
 `hashlib`.
 
 ## `sha256-two-block`
@@ -55,7 +55,7 @@ one compression. The golden is `dau_crypt.sha256:sha256_digest`, which calls
 Replaces each row of 56 to 112 bytes with the leading words of its SHA-256
 digest. A row costs two compressions: the first from the SHA-256 IV over the
 first block, and the second from its result over the second block. The
-golden is `dau_crypt.sha256:sha256_digest`, the same as for `sha256`.
+golden is `dau_crypt.golden.sha256:sha256_digest`, the same as for `sha256`.
 
 ## `hmac-sha256`
 
@@ -68,9 +68,9 @@ The key reaches the core as two 256-bit config ports. `cfg_inner` is the
 SHA-256 state after compressing the key's ipad block, and `cfg_outer` the
 state after its opad block, each with `H[i]` at bits `32 * i`. The host
 computes them once per key with
-`dau_crypt.hmac_sha256:hmac_sha256_midstates`. A key longer than 64 bytes is
+`dau_crypt.golden.hmac_sha256:hmac_sha256_midstates`. A key longer than 64 bytes is
 hashed first, as RFC 2104 specifies. The golden,
-`dau_crypt.hmac_sha256:hmac_sha256_digest`, computes a row from the two
+`dau_crypt.golden.hmac_sha256:hmac_sha256_digest`, computes a row from the two
 states the way the core does, and the tests check it against Python's
 `hmac`.
 
@@ -88,7 +88,7 @@ side-channel hardening.
 Replaces each row with the leading words of its Keccak-256 digest, the
 original Keccak padding (first padding byte 0x01) that Ethereum uses. A row
 costs one Keccak-f[1600] permutation. The golden is
-`dau_crypt.keccak:keccak256_digest`. `hashlib` has no Keccak-256, so the
+`dau_crypt.golden.keccak:keccak256_digest`. `hashlib` has no Keccak-256, so the
 golden runs the permutation in Python. The tests check it against published
 Keccak-256 digests, and against `hashlib` through SHA3-256, which differs
 only in the padding byte.
@@ -97,7 +97,7 @@ only in the padding byte.
 
 Replaces each row with the leading words of its SHA3-256 (FIPS 202) digest
 (first padding byte 0x06). A row costs one Keccak-f[1600] permutation. The
-golden is `dau_crypt.keccak:sha3_256_digest`, which calls `hashlib`.
+golden is `dau_crypt.golden.keccak:sha3_256_digest`, which calls `hashlib`.
 
 ## Resource points
 

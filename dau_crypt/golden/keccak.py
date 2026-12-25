@@ -6,7 +6,7 @@ only in the byte that starts the padding: 0x01 for Keccak-256, the hash
 Ethereum uses, and 0x06 for SHA3-256. A key of at most 135 bytes pads into
 one block, so a digest costs one Keccak-f[1600] permutation.
 
-Rows are packed as for ``sha256`` (:mod:`dau_crypt.sha256`). The state's
+Rows are packed as for ``sha256`` (:mod:`dau_crypt.golden.sha256`). The state's
 lanes are little-endian 64-bit words, so stream word ``i`` of a row is lane
 ``i`` of the absorbed state and digest word ``i`` is lane ``i`` of the
 permuted one.

@@ -3,8 +3,8 @@ import random
 
 import pytest
 
-from dau_crypt.keccak import keccak256_digest, sha3_256_digest
-from dau_crypt.sha256 import pack_keys
+from dau_crypt.golden.keccak import keccak256_digest, sha3_256_digest
+from dau_crypt.golden.sha256 import pack_keys
 
 # published Keccak-256 digests: of no bytes, of b"abc", and of 32 zero bytes
 KECCAK256_VECTORS = {
@@ -23,7 +23,7 @@ def test_keccak256_matches_published_digests(key: bytes, digest: str) -> None:
 def test_the_permutation_matches_hashlib_through_sha3_256() -> None:
     """The Python permutation with SHA3-256's padding byte gives hashlib's
     SHA3-256, at every length that pads into one block."""
-    from dau_crypt.keccak import SHA3_256_PAD, _keccak_digest
+    from dau_crypt.golden.keccak import SHA3_256_PAD, _keccak_digest
 
     rng = random.Random(0x5A3)
     for length in range(136):

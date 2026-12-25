@@ -3,16 +3,15 @@ import hmac
 import json
 import pickle
 import random
-from importlib import import_module
 
 import polars as pl
 import pytest
 
 import dau_crypt
 from dau_crypt import expressions
-from dau_crypt.hmac_sha256 import hmac_sha256_digest, hmac_sha256_midstates
-from dau_crypt.keccak import KECCAK256_PAD, SHA3_256_PAD, _permute, keccak256_digest, sha3_256_digest
-from dau_crypt.sha256 import sha256_digest
+from dau_crypt.golden.hmac_sha256 import hmac_sha256_digest, hmac_sha256_midstates
+from dau_crypt.golden.keccak import KECCAK256_PAD, SHA3_256_PAD, _permute, keccak256_digest, sha3_256_digest
+from dau_crypt.golden.sha256 import sha256_digest
 
 KEYS = [b"", b"customer-id-key", bytes(range(64)), b"k" * 100]
 IDS = [0, 1, -1, 2**63 - 1, -(2**63), 1234567890123]
@@ -127,13 +126,6 @@ def test_the_plan_names_the_function_and_the_key() -> None:
     (plugin,) = _plugins(lazy.select(dau_crypt.hmac_sha256("id", b"secret key")))
     assert plugin["symbol"] == "hmac_sha256"
     assert pickle.loads(bytes(plugin["kwargs"])) == {"key": b"secret key"}
-
-
-def test_the_expressions_shadow_the_golden_modules() -> None:
-    import_module("dau_crypt.sha256")
-    import_module("dau_crypt.hmac_sha256")
-    assert dau_crypt.sha256 is expressions.sha256
-    assert dau_crypt.hmac_sha256 is expressions.hmac_sha256
 
 
 def test_calling_without_the_library_says_it_is_not_built(monkeypatch, tmp_path) -> None:
