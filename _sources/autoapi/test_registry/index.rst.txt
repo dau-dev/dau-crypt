@@ -41,6 +41,7 @@ Module Contents
 .. py:data:: DEPENDS
 
 .. py:data:: UNMEASURED
+   :type:  frozenset[str]
 
 .. py:function:: test_the_group_composes_from_the_installed_entry_point() -> None
 
