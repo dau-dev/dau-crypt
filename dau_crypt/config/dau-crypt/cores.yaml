@@ -79,6 +79,15 @@ sha256:
       dsp: 0
       timing: met
       wns_ns: 5.516
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 25175
+      ff: 23365
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.539
   contract_kind: row-stream
   record_words_param: KEY_WORDS
   output_record_words_param: DIGEST_WORDS
@@ -156,6 +165,15 @@ hmac-sha256:
       dsp: 0
       timing: met
       wns_ns: 5.516
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 51095
+      ff: 48357
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.538
   contract_kind: row-stream
   record_words_param: KEY_WORDS
   output_record_words_param: DIGEST_WORDS
@@ -228,6 +246,55 @@ keccak256:
   - keccak-rows
   golden: dau_crypt.golden.keccak:keccak256_digest
   bench: dau_crypt.tests.dau_keccak_tb
+  # Measured 2026-12-26 via dau-build task=tasks/build/synthesize-cores, out of
+  # context.
+  measured_from: 1:474c39fffaa2547c7766fd465a91338a0676f978cc78b27ff2fe24577d3881f2
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 18452
+      ff: 13051
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.889
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 18452
+      ff: 13051
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.519
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 18452
+      ff: 13051
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.852
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 18403
+      ff: 13051
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.583
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 18403
+      ff: 13051
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.583
   contract_kind: row-stream
   record_words_param: KEY_WORDS
   output_record_words_param: DIGEST_WORDS
@@ -262,6 +329,55 @@ sha3-256:
   - keccak-rows
   golden: dau_crypt.golden.keccak:sha3_256_digest
   bench: dau_crypt.tests.dau_keccak_tb
+  # Measured 2026-12-26 via dau-build task=tasks/build/synthesize-cores, out of
+  # context.
+  measured_from: 1:5e7b0f969581fabc42ffb670191a1f75945b9f7739818d796f5ea7ea6e142a43
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 18443
+      ff: 13051
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.889
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 18443
+      ff: 13051
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 4.519
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 18443
+      ff: 13051
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.852
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 18402
+      ff: 13051
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 6.583
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
+      lut: 18402
+      ff: 13051
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.583
   contract_kind: row-stream
   record_words_param: KEY_WORDS
   output_record_words_param: DIGEST_WORDS
@@ -297,6 +413,55 @@ sha256-two-block:
   - digest-rows
   golden: dau_crypt.golden.sha256:sha256_digest
   bench: dau_crypt.tests.dau_sha256_two_block_tb
+  # Measured 2026-12-26 via dau-build task=tasks/build/synthesize-cores, out of
+  # context.
+  measured_from: 1:1803473f6144b563b60e7a97019a98759a27c302a0be3eed0959ff5420eb293b
+  resources:
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {KEY_WORDS: 8, DIGEST_WORDS: 4}
+      lut: 26979
+      ff: 26502
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.829
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {KEY_WORDS: 8, DIGEST_WORDS: 4}
+      lut: 27005
+      ff: 26502
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.428
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {KEY_WORDS: 8, DIGEST_WORDS: 4}
+      lut: 26975
+      ff: 26502
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.761
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_WORDS: 8, DIGEST_WORDS: 4}
+      lut: 26955
+      ff: 26502
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.516
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {KEY_WORDS: 8, DIGEST_WORDS: 4}
+      lut: 27199
+      ff: 26502
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.538
   contract_kind: row-stream
   record_words_param: KEY_WORDS
   output_record_words_param: DIGEST_WORDS

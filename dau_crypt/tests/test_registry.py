@@ -24,7 +24,7 @@ DEPENDS = {
 }
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
-UNMEASURED = frozenset({"sha256-two-block", "keccak256", "sha3-256"})
+UNMEASURED: frozenset[str] = frozenset()
 
 
 def test_the_group_composes_from_the_installed_entry_point() -> None:
