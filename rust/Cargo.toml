@@ -6,7 +6,7 @@ edition = "2021"
 license = "Apache-2.0"
 readme = "../README.md"
 repository = "https://github.com/dau-dev/dau-crypt"
-description = "Cryptographic cores and software for dau: hashes, keyed hashes, checksums and ciphers over columns"
+description = "Cryptographic cores and software for dau: hashes and keyed hashes over columns"
 
 [lib]
 name = "dau_crypt"

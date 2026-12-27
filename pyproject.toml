@@ -10,7 +10,7 @@ name = "dau-crypt"
 authors = [
     {name = "the dau-crypt authors", email = "dev@dau.dev"},
 ]
-description = "Cryptographic cores and software for dau: hashes, keyed hashes, checksums and ciphers over columns"
+description = "Cryptographic cores and software for dau: hashes and keyed hashes over columns"
 readme = "README.md"
 license = { text = "Apache-2.0" }
 version = "0.0.0"

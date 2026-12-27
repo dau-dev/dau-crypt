@@ -9,8 +9,8 @@ add_pyodide: false
 add_wiki: false
 email: dev@dau.dev
 github: dau-dev
-project_description: 'Cryptographic cores and software for dau: hashes, keyed hashes,
-    checksums and ciphers over columns'
+project_description: 'Cryptographic cores and software for dau: hashes and keyed hashes
+    over columns'
 project_name: dau crypt
 python_version_primary: '3.12'
 team: the dau-crypt authors
