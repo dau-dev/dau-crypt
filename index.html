@@ -256,14 +256,14 @@
 </div>
 <section class="tex2jax_ignore mathjax_ignore" id="dau-crypt">
 <h1>dau crypt<a class="headerlink" href="#dau-crypt" title="Link to this heading">¶</a></h1>
-<p>Cryptographic cores and software for dau: hashes, keyed hashes, checksums and ciphers over columns</p>
+<p>Cryptographic cores and software for dau: hashes and keyed hashes over columns</p>
 <p><a class="reference external" href="https://github.com/dau-dev/dau-crypt/actions/workflows/build.yaml"><img alt="Build Status" src="https://github.com/dau-dev/dau-crypt/actions/workflows/build.yaml/badge.svg?branch=main&amp;event=push" /></a>
 <a class="reference external" href="https://codecov.io/gh/dau-dev/dau-crypt"><img alt="codecov" src="https://codecov.io/gh/dau-dev/dau-crypt/branch/main/graph/badge.svg" /></a>
 <a class="reference external" href="https://github.com/dau-dev/dau-crypt"><img alt="License" src="https://img.shields.io/github/license/dau-dev/dau-crypt" /></a>
 <a class="reference external" href="https://pypi.python.org/pypi/dau-crypt"><img alt="PyPI" src="https://img.shields.io/pypi/v/dau-crypt.svg" /></a></p>
 <section id="overview">
 <h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
-<p>dau-crypt holds cryptographic cores for dau and the tiles that put them behind polars expressions: digests, keyed hashes, checksums and ciphers over columns. They are declared in <code class="docutils literal notranslate"><span class="pre">dau_crypt/config/dau-crypt/cores.yaml</span></code>. Select the group with <code class="docutils literal notranslate"><span class="pre">+dau-crypt=cores</span></code> to compose them next to dau-core’s palette.</p>
+<p>dau-crypt holds cryptographic cores for dau and the tiles that put them behind polars expressions: digests and keyed hashes over columns. They are declared in <code class="docutils literal notranslate"><span class="pre">dau_crypt/config/dau-crypt/cores.yaml</span></code>. Select the group with <code class="docutils literal notranslate"><span class="pre">+dau-crypt=cores</span></code> to compose them next to dau-core’s palette.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code> replaces a fixed-width key of up to 48 bytes in each row with the leading words of the key’s SHA-256 digest. Its rounds are a 64-stage pipeline, and it takes a row every <code class="docutils literal notranslate"><span class="pre">max(KEY_WORDS,</span> <span class="pre">DIGEST_WORDS)</span></code> cycles. <code class="docutils literal notranslate"><span class="pre">dau_crypt.golden.sha256</span></code> is its golden and the packing of keys and digests into stream words.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">sha256-two-block</span></code> replaces a fixed-width key of 56 to 112 bytes in each row with the leading words of the key’s SHA-256 digest. A row costs two compressions, both in one 64-stage pipeline that a row goes through twice, and the core takes a row every <code class="docutils literal notranslate"><span class="pre">max(KEY_WORDS,</span> <span class="pre">DIGEST_WORDS)</span></code> cycles.</p></li>
