@@ -1,6 +1,6 @@
 # Cores and host expressions
 
-The cores in the `dau-crypt` group, declared in
+The cores and the tiles in the `dau-crypt` group, declared in
 `dau_crypt/config/dau-crypt/cores.yaml`. Select the group with
 `+dau-crypt=cores`.
 
@@ -75,13 +75,15 @@ states the way the core does, and the tests check it against Python's
 `hmac`.
 
 The ports are read as each row passes, so they must not change while rows
-are in flight. In a reconfigurable design they are config registers that the
-host writes before a job. The key's two states are held in those registers
-for the life of a job and after it, until the host writes new values, and
-the register window reads them back. Anyone who can read them can compute
-the HMAC of any message under the key. In a design that is not
-reconfigurable they are constants built into the bitstream. The core has no
-side-channel hardening.
+are in flight. The core declares both as ports a job sets (`job_config`), so
+in any design they are config registers that the host writes before a job,
+256 bits each (`config_widths`), and a design binds zeros there: the key is
+no part of a bitstream and one design serves any key. The key's two states
+are held in those registers for the life of a job, and the register window
+reads them back until the host clears them. The simulated job dau-polars
+runs writes them last before the job and writes zero once it is over,
+finished or failed. Anyone who can read them in that time can compute the
+HMAC of any message under the key. The core has no side-channel hardening.
 
 ## `keccak256`
 
@@ -101,23 +103,118 @@ golden is `dau_crypt.golden.keccak:sha3_256_digest`, which calls `hashlib`.
 
 ## Resource points
 
-Out-of-context synthesis at the default parameters (`KEY_WORDS` 2,
-`DIGEST_WORDS` 4), all meeting timing. `sha256-two-block`, `keccak256` and
-`sha3-256` have not been synthesized yet, so they price no design. `sha256-rows` is counted inside each
-core.
+Out-of-context synthesis at `DIGEST_WORDS` 4 and the `KEY_WORDS` shown, all
+meeting timing. A design is priced only where each of its cores has a point
+for its part, clock and parameters. `sha256-rows`, `digest-rows` and
+`keccak-rows` are counted inside each core.
 
-| Core          | Part                  | Clock (ns) | LUT    | FF     | WNS (ns) |
-| ------------- | --------------------- | ---------- | ------ | ------ | -------- |
-| `sha256`      | `xc7a200tfbg484-2`    | 8.0        | 25,063 | 23,369 | 1.829    |
-| `sha256`      | `xc7k325tffg900-2`    | 6.66667    | 25,084 | 23,369 | 2.428    |
-| `sha256`      | `xc7k325tffg900-2`    | 8.0        | 25,024 | 23,369 | 3.761    |
-| `sha256`      | `xcvu9p-flgb2104-2-i` | 8.0        | 24,949 | 23,365 | 5.516    |
-| `hmac-sha256` | `xc7a200tfbg484-2`    | 8.0        | 51,066 | 48,369 | 1.829    |
-| `hmac-sha256` | `xc7k325tffg900-2`    | 6.66667    | 51,097 | 48,369 | 2.428    |
-| `hmac-sha256` | `xc7k325tffg900-2`    | 8.0        | 51,095 | 48,369 | 3.761    |
-| `hmac-sha256` | `xcvu9p-flgb2104-2-i` | 8.0        | 50,953 | 48,357 | 5.516    |
+| Core               | `KEY_WORDS` | Part                  | Clock (ns) | LUT    | FF     | WNS (ns) |
+| ------------------ | ----------- | --------------------- | ---------- | ------ | ------ | -------- |
+| `sha256`           | 1           | `xc7a200tfbg484-2`    | 8          | 24,810 | 23,145 | 1.829    |
+| `sha256`           | 1           | `xc7k325tffg900-2`    | 6.66667    | 24,806 | 23,145 | 2.428    |
+| `sha256`           | 1           | `xc7k325tffg900-2`    | 8          | 24,771 | 23,145 | 3.761    |
+| `sha256`           | 1           | `xcvu9p-flgb2104-2-i` | 8          | 24,694 | 23,141 | 5.516    |
+| `sha256`           | 1           | `xcvu9p-flgb2104-2-i` | 5          | 24,905 | 23,141 | 2.539    |
+| `sha256`           | 2           | `xc7a200tfbg484-2`    | 8          | 25,063 | 23,369 | 1.829    |
+| `sha256`           | 2           | `xc7k325tffg900-2`    | 6.66667    | 25,084 | 23,369 | 2.428    |
+| `sha256`           | 2           | `xc7k325tffg900-2`    | 8          | 25,024 | 23,369 | 3.761    |
+| `sha256`           | 2           | `xcvu9p-flgb2104-2-i` | 8          | 24,949 | 23,365 | 5.516    |
+| `sha256`           | 2           | `xcvu9p-flgb2104-2-i` | 5          | 25,175 | 23,365 | 2.539    |
+| `sha256-two-block` | 8           | `xc7a200tfbg484-2`    | 8          | 26,979 | 26,502 | 1.829    |
+| `sha256-two-block` | 8           | `xc7k325tffg900-2`    | 6.66667    | 27,005 | 26,502 | 2.428    |
+| `sha256-two-block` | 8           | `xc7k325tffg900-2`    | 8          | 26,975 | 26,502 | 3.761    |
+| `sha256-two-block` | 8           | `xcvu9p-flgb2104-2-i` | 8          | 26,955 | 26,502 | 5.516    |
+| `sha256-two-block` | 8           | `xcvu9p-flgb2104-2-i` | 5          | 27,199 | 26,502 | 2.538    |
+| `hmac-sha256`      | 1           | `xc7a200tfbg484-2`    | 8          | 50,906 | 48,145 | 1.829    |
+| `hmac-sha256`      | 1           | `xc7k325tffg900-2`    | 6.66667    | 50,936 | 48,145 | 2.428    |
+| `hmac-sha256`      | 1           | `xc7k325tffg900-2`    | 8          | 50,934 | 48,145 | 3.761    |
+| `hmac-sha256`      | 1           | `xcvu9p-flgb2104-2-i` | 8          | 50,793 | 48,133 | 5.516    |
+| `hmac-sha256`      | 1           | `xcvu9p-flgb2104-2-i` | 5          | 50,926 | 48,133 | 2.538    |
+| `hmac-sha256`      | 2           | `xc7a200tfbg484-2`    | 8          | 51,066 | 48,369 | 1.829    |
+| `hmac-sha256`      | 2           | `xc7k325tffg900-2`    | 6.66667    | 51,097 | 48,369 | 2.428    |
+| `hmac-sha256`      | 2           | `xc7k325tffg900-2`    | 8          | 51,095 | 48,369 | 3.761    |
+| `hmac-sha256`      | 2           | `xcvu9p-flgb2104-2-i` | 8          | 50,953 | 48,357 | 5.516    |
+| `hmac-sha256`      | 2           | `xcvu9p-flgb2104-2-i` | 5          | 51,095 | 48,357 | 2.538    |
+| `keccak256`        | 2           | `xc7a200tfbg484-2`    | 8          | 18,452 | 13,051 | 4.889    |
+| `keccak256`        | 2           | `xc7k325tffg900-2`    | 6.66667    | 18,452 | 13,051 | 4.519    |
+| `keccak256`        | 2           | `xc7k325tffg900-2`    | 8          | 18,452 | 13,051 | 5.852    |
+| `keccak256`        | 2           | `xcvu9p-flgb2104-2-i` | 8          | 18,403 | 13,051 | 6.583    |
+| `keccak256`        | 2           | `xcvu9p-flgb2104-2-i` | 5          | 18,403 | 13,051 | 3.583    |
+| `sha3-256`         | 2           | `xc7a200tfbg484-2`    | 8          | 18,443 | 13,051 | 4.889    |
+| `sha3-256`         | 2           | `xc7k325tffg900-2`    | 6.66667    | 18,443 | 13,051 | 4.519    |
+| `sha3-256`         | 2           | `xc7k325tffg900-2`    | 8          | 18,443 | 13,051 | 5.852    |
+| `sha3-256`         | 2           | `xcvu9p-flgb2104-2-i` | 8          | 18,402 | 13,051 | 6.583    |
+| `sha3-256`         | 2           | `xcvu9p-flgb2104-2-i` | 5          | 18,402 | 13,051 | 3.583    |
 
-Neither core uses block RAM or DSPs.
+No core uses block RAM or DSPs.
+
+## Tiles
+
+A tile states the polars expression a core computes, so a query compiler can
+place the core for it. The group declares two.
+
+### `sha256-digest`
+
+Replaces each row with the SHA-256 digest of its value. The column's value is
+the core's whole input record (`source: row-record`) and the record the core
+returns is the result (`record: true`), so the tile wires no config port. The
+core is built to read the records the column stages as. A column of 64-bit
+integers is one word a row, `KEY_WORDS` 1, hashed as its eight little-endian
+bytes. A Binary column whose values are all `8 * KEY_WORDS` bytes is
+`KEY_WORDS` words a row, the bytes packed little-endian as the core reads a
+key, for `KEY_WORDS` from 1 to its maximum of 6, which is 48 bytes. The four
+words of the digest read back as 32 bytes. One row comes out for each row in,
+in the order staged.
+
+| Field | Value    |
+| ----- | -------- |
+| Kind  | `map`    |
+| Cores | `sha256` |
+
+- `dau_crypt.sha256(pl.col("message"))`, importing `dau_crypt`
+
+dau-polars lowers a query onto the tile where the expression is the one
+expression of a `select` or a `with_columns` over the staged table. For a
+`with_columns` the card reads only the hashed column and the host writes the
+digests among the table's own columns. Anywhere else in a query the
+expression runs on the host. So does a column with a null, and a Binary
+column whose values are empty, of mixed lengths, not a multiple of 8 bytes, or
+longer than 48 bytes. The design is built per `KEY_WORDS` and is priced at
+the `KEY_WORDS` its core has a resource point for, 1 and 2; at any other it
+simulates but is not priced.
+
+On a board that reads wide beats and has proven a fan-out, dau-polars builds
+as many lanes of the core as its `ingest` says a front of one record a cycle
+can feed, four, behind `key-mask-dispatcher` and `record-gearbox`, for values
+of up to 32 bytes, the widest record the dispatcher takes whole. A value goes
+to the lane the low bits of its first word name, and the host puts the
+digests back in row order. That design simulates and is not priced:
+`record-gearbox` and the dispatcher's whole-record input are measured at
+records of three words only. Each row returns four words through the lanes'
+shared 64-bit result writer, which bounds the rate before the cores do.
+
+### `hmac-sha256-digest`
+
+Replaces each row with the HMAC-SHA256 of its value under a key. The value is
+staged and the digest read back as for `sha256-digest`, and a query lowers
+onto the tile in the same places. The key is the `key` argument of the
+expression and is no part of the design. The tile names
+`dau_crypt.golden.hmac_sha256:hmac_sha256_midstates` as the function that
+turns it into the values of `cfg_inner` and `cfg_outer`, which the design
+binds to zero. The host sets them for the job and clears them after it, so
+one built design serves any key.
+
+| Field     | Value         |
+| --------- | ------------- |
+| Kind      | `map`         |
+| Cores     | `hmac-sha256` |
+| Arguments | `key`         |
+
+- `dau_crypt.hmac_sha256(pl.col("message"), key=key)`, importing `dau_crypt`
+
+A query's key is in its plan, as polars writes a plugin call's keyword
+arguments there. dau-polars holds it only to set the job up: it is in no
+printed or serialized plan, no residue, no design, and no file of a build.
 
 ## Host expressions
 
@@ -128,8 +225,9 @@ RustCrypto `sha2`, `sha3` and `hmac` crates, which polars calls on the host
 with no card and no other dau package. The query plan records it as an
 `FfiPlugin` node whose `symbol` is the function's name and whose `kwargs`
 are its keyword arguments, so a compiler that reads the plan can tell which
-digest a query computes. No tile maps these expressions onto the cores yet,
-so a query runs them on the host.
+digest a query computes. The `sha256-digest` and `hmac-sha256-digest` tiles
+map `sha256` and `hmac_sha256` onto their cores. No tile maps the other two
+yet, so a query runs them on the host.
 
 ```python
 import polars as pl
