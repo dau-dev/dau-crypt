@@ -22,6 +22,8 @@ DEPENDS = {
     "keccak256": ("keccak-rows",),
     "sha3-256": ("keccak-rows",),
 }
+# the tiles, each with the core it puts behind a host expression
+TILES = {"sha256-digest": "sha256", "hmac-sha256-digest": "hmac-sha256"}
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
 UNMEASURED: frozenset[str] = frozenset()
@@ -37,7 +39,7 @@ def test_the_group_composes_from_the_installed_entry_point() -> None:
 
     composed = compose_config(["+dau-crypt=cores"]).cfg
     assert OmegaConf.is_dict(composed["dau-crypt"]), composed["dau-crypt"]
-    assert set(CORES) | set(SHARED) == set(composed["dau-crypt"])
+    assert set(CORES) | set(SHARED) | set(TILES) == set(composed["dau-crypt"])
 
 
 @pytest.mark.parametrize("name", sorted(CORES))
@@ -74,3 +76,55 @@ def test_the_cores_share_their_row_stages() -> None:
         assert set(re.findall(r"parameter\s+int\s+(\w+)", source)) == set(cores[name].parameters)
     for name in CORES:
         assert cores[name].depends == DEPENDS[name]
+
+
+@pytest.mark.parametrize("name", sorted(TILES))
+def test_a_tile_maps_a_column_through_its_core_as_the_host_expression_does(name: str) -> None:
+    """The tile's shape is the host expression as a query writes it. The
+    column is the whole record its core reads and the core's output record
+    is the result, so the tile wires no config port."""
+    import polars as pl
+    from dau_core.config import load_config
+    from dau_core.registry import contributed_tiles, core
+    from dau_core.tiles import InputSource
+
+    import dau_crypt
+
+    load_config(["+dau-crypt=cores"])
+    declared = contributed_tiles()[name]
+    (shape,) = declared.expressions
+    (used,) = declared.cores
+    assert used.core == TILES[name] and core(used.core).golden_callable() is not None
+    arguments = dict.fromkeys(declared.arguments, b"a key")
+    assert shape.evaluate(**arguments).meta.eq(getattr(dau_crypt, used.core.replace("-", "_"))(pl.col("message"), **arguments))
+    assert used.taken("message").source is InputSource.ROW_RECORD
+    assert used.output is not None and used.output.record
+    assert used.parameters() == ()
+    # an argument is no part of the design: a function turns it into what a
+    # job sets the core's ports to
+    assert set(used.wired_ports()) == {port for argument in declared.arguments for port in used.taken(argument).ports}
+    assert all(used.taken(argument).function is not None for argument in declared.arguments)
+    assert set(used.wired_ports()) <= set(core(used.core).job_config)
+
+
+def test_the_keyed_tile_sets_the_key_s_two_states_for_a_job() -> None:
+    """The key is an argument of the host expression. The core takes its
+    two midstates, on ports a job sets, and the tile names the function
+    that computes them: the key is in no design."""
+    import hashlib
+    import hmac
+
+    from dau_core.config import load_config
+    from dau_core.registry import contributed_tiles, core
+
+    load_config(["+dau-crypt=cores"])
+    (used,) = contributed_tiles()["hmac-sha256-digest"].cores
+    definition = core(used.core)
+    assert definition.job_config == ("cfg_inner", "cfg_outer")
+    assert dict(definition.config_widths) == {"cfg_inner": 256, "cfg_outer": 256}
+    for key in (b"k", bytes(range(32)), bytes(range(100))):
+        states = used.taken("key").job_values(key)
+        assert tuple(states) == definition.job_config
+        assert states == dict(zip(definition.job_config, hmac_sha256.hmac_sha256_midstates(key), strict=True))
+        message = b"sixteen byte msg"
+        assert definition.golden_callable()(message, states["cfg_inner"], states["cfg_outer"]) == hmac.new(key, message, hashlib.sha256).digest()

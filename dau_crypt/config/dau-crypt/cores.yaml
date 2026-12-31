@@ -88,6 +88,52 @@ sha256:
       dsp: 0
       timing: met
       wns_ns: 2.539
+    # Measured 2026-12-30 at KEY_WORDS 1 via dau-build task=tasks/build/synthesize-cores.
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {KEY_WORDS: 1, DIGEST_WORDS: 4}
+      lut: 24810
+      ff: 23145
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.829
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {KEY_WORDS: 1, DIGEST_WORDS: 4}
+      lut: 24806
+      ff: 23145
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.428
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {KEY_WORDS: 1, DIGEST_WORDS: 4}
+      lut: 24771
+      ff: 23145
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.761
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_WORDS: 1, DIGEST_WORDS: 4}
+      lut: 24694
+      ff: 23141
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.516
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {KEY_WORDS: 1, DIGEST_WORDS: 4}
+      lut: 24905
+      ff: 23141
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.539
   contract_kind: row-stream
   record_words_param: KEY_WORDS
   output_record_words_param: DIGEST_WORDS
@@ -125,6 +171,9 @@ hmac-sha256:
   - sha256-rows
   golden: dau_crypt.golden.hmac_sha256:hmac_sha256_digest
   bench: dau_crypt.tests.dau_hmac_sha256_tb
+  # the key's two states are set for a job and are no part of a design
+  job_config: [cfg_inner, cfg_outer]
+  config_widths: {cfg_inner: 256, cfg_outer: 256}
   # Measured 2026-12-24 via dau-build task=tasks/build/synthesize-cores, out of
   # context.
   measured_from: 1:f3a5601715ca59ea69003b5c494de6c0f82f99eef36aa4f5ca921df9906b33f4
@@ -170,6 +219,52 @@ hmac-sha256:
       params: {KEY_WORDS: 2, DIGEST_WORDS: 4}
       lut: 51095
       ff: 48357
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.538
+    # Measured 2026-12-30 at KEY_WORDS 1 via dau-build task=tasks/build/synthesize-cores.
+    - part: xc7a200tfbg484-2
+      clock_ns: 8.0
+      params: {KEY_WORDS: 1, DIGEST_WORDS: 4}
+      lut: 50906
+      ff: 48145
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 1.829
+    - part: xc7k325tffg900-2
+      clock_ns: 6.66667
+      params: {KEY_WORDS: 1, DIGEST_WORDS: 4}
+      lut: 50936
+      ff: 48145
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 2.428
+    - part: xc7k325tffg900-2
+      clock_ns: 8.0
+      params: {KEY_WORDS: 1, DIGEST_WORDS: 4}
+      lut: 50934
+      ff: 48145
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 3.761
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 8.0
+      params: {KEY_WORDS: 1, DIGEST_WORDS: 4}
+      lut: 50793
+      ff: 48133
+      bram36: 0.0
+      dsp: 0
+      timing: met
+      wns_ns: 5.516
+    - part: xcvu9p-flgb2104-2-i
+      clock_ns: 5.0
+      params: {KEY_WORDS: 1, DIGEST_WORDS: 4}
+      lut: 50926
+      ff: 48133
       bram36: 0.0
       dsp: 0
       timing: met
@@ -479,3 +574,38 @@ sha256-two-block:
     DIGEST_WORDS:
       default: 4
       maximum: 4
+
+sha256-digest:
+  _target_: dau_core.tiles.TileDefinition
+  name: sha256-digest
+  kind: map
+  description: Replaces each row with the SHA-256 digest of its value. The value is the row's whole record. A 64-bit
+    integer stages as one word and is hashed as its eight little-endian bytes. A Binary column whose values are all
+    8*KEY_WORDS bytes stages each value as KEY_WORDS words, its bytes packed little-endian. The digest is the record the
+    core returns in its place, four words that the host reads as 32 bytes. One row out per row in, in the order staged.
+  expressions:
+    - expression: dau_crypt.sha256(pl.col("message"))
+      imports: [dau_crypt]
+  cores:
+    - core: sha256
+      inputs: {message: {source: row-record}}
+      output: {name: digest, record: true}
+
+hmac-sha256-digest:
+  _target_: dau_core.tiles.TileDefinition
+  name: hmac-sha256-digest
+  kind: map
+  description: Replaces each row with the HMAC-SHA256 of its value under a key. The value is the row's whole record,
+    staged as for sha256-digest, and the digest is the record the core returns in its place, four words that the host
+    reads as 32 bytes. The key is an argument of the expression and no part of the design. The host computes its two
+    SHA-256 states and sets them on the core's ports for the job, so one design serves any key.
+  arguments: [key]
+  expressions:
+    - expression: dau_crypt.hmac_sha256(pl.col("message"), key=key)
+      imports: [dau_crypt]
+  cores:
+    - core: hmac-sha256
+      inputs:
+        message: {source: row-record}
+        key: {ports: [cfg_inner, cfg_outer], function: 'dau_crypt.golden.hmac_sha256:hmac_sha256_midstates'}
+      output: {name: digest, record: true}
