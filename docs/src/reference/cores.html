@@ -256,6 +256,15 @@
     <a href="#resource-points">Resource points</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
+    <a href="#tiles">Tiles</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#sha256-digest">sha256-digest</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#hmac-sha256-digest">hmac-sha256-digest</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
     <a href="#host-expressions">Host expressions</a>
   </li>
 </ul>
@@ -267,7 +276,7 @@
       <div class="fd-prose">
   <section class="tex2jax_ignore mathjax_ignore" id="cores-and-host-expressions">
 <h1>Cores and host expressions<a class="headerlink" href="#cores-and-host-expressions" title="Link to this heading">¶</a></h1>
-<p>The cores in the <code class="docutils literal notranslate"><span class="pre">dau-crypt</span></code> group, declared in
+<p>The cores and the tiles in the <code class="docutils literal notranslate"><span class="pre">dau-crypt</span></code> group, declared in
 <code class="docutils literal notranslate"><span class="pre">dau_crypt/config/dau-crypt/cores.yaml</span></code>. Select the group with
 <code class="docutils literal notranslate"><span class="pre">+dau-crypt=cores</span></code>.</p>
 <p>All five cores are row stages with the same row contract. A row in is
@@ -349,13 +358,15 @@ hashed first, as RFC 2104 specifies. The golden,
 states the way the core does, and the tests check it against Python’s
 <code class="docutils literal notranslate"><span class="pre">hmac</span></code>.</p>
 <p>The ports are read as each row passes, so they must not change while rows
-are in flight. In a reconfigurable design they are config registers that the
-host writes before a job. The key’s two states are held in those registers
-for the life of a job and after it, until the host writes new values, and
-the register window reads them back. Anyone who can read them can compute
-the HMAC of any message under the key. In a design that is not
-reconfigurable they are constants built into the bitstream. The core has no
-side-channel hardening.</p>
+are in flight. The core declares both as ports a job sets (<code class="docutils literal notranslate"><span class="pre">job_config</span></code>), so
+in any design they are config registers that the host writes before a job,
+256 bits each (<code class="docutils literal notranslate"><span class="pre">config_widths</span></code>), and a design binds zeros there: the key is
+no part of a bitstream and one design serves any key. The key’s two states
+are held in those registers for the life of a job, and the register window
+reads them back until the host clears them. The simulated job dau-polars
+runs writes them last before the job and writes zero once it is over,
+finished or failed. Anyone who can read them in that time can compute the
+HMAC of any message under the key. The core has no side-channel hardening.</p>
 </section>
 <section id="keccak256">
 <h2><code class="docutils literal notranslate"><span class="pre">keccak256</span></code><a class="headerlink" href="#keccak256" title="Link to this heading">¶</a></h2>
@@ -375,13 +386,14 @@ golden is <code class="docutils literal notranslate"><span class="pre">dau_crypt
 </section>
 <section id="resource-points">
 <h2>Resource points<a class="headerlink" href="#resource-points" title="Link to this heading">¶</a></h2>
-<p>Out-of-context synthesis at the default parameters (<code class="docutils literal notranslate"><span class="pre">KEY_WORDS</span></code> 2,
-<code class="docutils literal notranslate"><span class="pre">DIGEST_WORDS</span></code> 4), all meeting timing. <code class="docutils literal notranslate"><span class="pre">sha256-two-block</span></code>, <code class="docutils literal notranslate"><span class="pre">keccak256</span></code> and
-<code class="docutils literal notranslate"><span class="pre">sha3-256</span></code> have not been synthesized yet, so they price no design. <code class="docutils literal notranslate"><span class="pre">sha256-rows</span></code> is counted inside each
-core.</p>
+<p>Out-of-context synthesis at <code class="docutils literal notranslate"><span class="pre">DIGEST_WORDS</span></code> 4 and the <code class="docutils literal notranslate"><span class="pre">KEY_WORDS</span></code> shown, all
+meeting timing. A design is priced only where each of its cores has a point
+for its part, clock and parameters. <code class="docutils literal notranslate"><span class="pre">sha256-rows</span></code>, <code class="docutils literal notranslate"><span class="pre">digest-rows</span></code> and
+<code class="docutils literal notranslate"><span class="pre">keccak-rows</span></code> are counted inside each core.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Core</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">KEY_WORDS</span></code></p></th>
 <th class="head"><p>Part</p></th>
 <th class="head"><p>Clock (ns)</p></th>
 <th class="head"><p>LUT</p></th>
@@ -391,41 +403,175 @@ core.</p>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p>1</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">xc7a200tfbg484-2</span></code></p></td>
-<td><p>8.0</p></td>
+<td><p>8</p></td>
+<td><p>24,810</p></td>
+<td><p>23,145</p></td>
+<td><p>1.829</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+<td><p>6.66667</p></td>
+<td><p>24,806</p></td>
+<td><p>23,145</p></td>
+<td><p>2.428</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+<td><p>8</p></td>
+<td><p>24,771</p></td>
+<td><p>23,145</p></td>
+<td><p>3.761</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
+<td><p>8</p></td>
+<td><p>24,694</p></td>
+<td><p>23,141</p></td>
+<td><p>5.516</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
+<td><p>5</p></td>
+<td><p>24,905</p></td>
+<td><p>23,141</p></td>
+<td><p>2.539</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7a200tfbg484-2</span></code></p></td>
+<td><p>8</p></td>
 <td><p>25,063</p></td>
 <td><p>23,369</p></td>
 <td><p>1.829</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p>2</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
 <td><p>6.66667</p></td>
 <td><p>25,084</p></td>
 <td><p>23,369</p></td>
 <td><p>2.428</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p>2</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
-<td><p>8.0</p></td>
+<td><p>8</p></td>
 <td><p>25,024</p></td>
 <td><p>23,369</p></td>
 <td><p>3.761</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p>2</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
-<td><p>8.0</p></td>
+<td><p>8</p></td>
 <td><p>24,949</p></td>
 <td><p>23,365</p></td>
 <td><p>5.516</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
+<td><p>5</p></td>
+<td><p>25,175</p></td>
+<td><p>23,365</p></td>
+<td><p>2.539</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256-two-block</span></code></p></td>
+<td><p>8</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">xc7a200tfbg484-2</span></code></p></td>
-<td><p>8.0</p></td>
+<td><p>8</p></td>
+<td><p>26,979</p></td>
+<td><p>26,502</p></td>
+<td><p>1.829</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha256-two-block</span></code></p></td>
+<td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+<td><p>6.66667</p></td>
+<td><p>27,005</p></td>
+<td><p>26,502</p></td>
+<td><p>2.428</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256-two-block</span></code></p></td>
+<td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+<td><p>8</p></td>
+<td><p>26,975</p></td>
+<td><p>26,502</p></td>
+<td><p>3.761</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha256-two-block</span></code></p></td>
+<td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
+<td><p>8</p></td>
+<td><p>26,955</p></td>
+<td><p>26,502</p></td>
+<td><p>5.516</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha256-two-block</span></code></p></td>
+<td><p>8</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
+<td><p>5</p></td>
+<td><p>27,199</p></td>
+<td><p>26,502</p></td>
+<td><p>2.538</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+<td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7a200tfbg484-2</span></code></p></td>
+<td><p>8</p></td>
+<td><p>50,906</p></td>
+<td><p>48,145</p></td>
+<td><p>1.829</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+<td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+<td><p>6.66667</p></td>
+<td><p>50,936</p></td>
+<td><p>48,145</p></td>
+<td><p>2.428</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+<td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+<td><p>8</p></td>
+<td><p>50,934</p></td>
+<td><p>48,145</p></td>
+<td><p>3.761</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+<td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
+<td><p>8</p></td>
+<td><p>50,793</p></td>
+<td><p>48,133</p></td>
+<td><p>5.516</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+<td><p>1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
+<td><p>5</p></td>
+<td><p>50,926</p></td>
+<td><p>48,133</p></td>
+<td><p>2.538</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7a200tfbg484-2</span></code></p></td>
+<td><p>8</p></td>
 <td><p>51,066</p></td>
 <td><p>48,369</p></td>
 <td><p>1.829</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+<td><p>2</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
 <td><p>6.66667</p></td>
 <td><p>51,097</p></td>
@@ -433,22 +579,201 @@ core.</p>
 <td><p>2.428</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+<td><p>2</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
-<td><p>8.0</p></td>
+<td><p>8</p></td>
 <td><p>51,095</p></td>
 <td><p>48,369</p></td>
 <td><p>3.761</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+<td><p>2</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
-<td><p>8.0</p></td>
+<td><p>8</p></td>
 <td><p>50,953</p></td>
 <td><p>48,357</p></td>
 <td><p>5.516</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
+<td><p>5</p></td>
+<td><p>51,095</p></td>
+<td><p>48,357</p></td>
+<td><p>2.538</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">keccak256</span></code></p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7a200tfbg484-2</span></code></p></td>
+<td><p>8</p></td>
+<td><p>18,452</p></td>
+<td><p>13,051</p></td>
+<td><p>4.889</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">keccak256</span></code></p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+<td><p>6.66667</p></td>
+<td><p>18,452</p></td>
+<td><p>13,051</p></td>
+<td><p>4.519</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">keccak256</span></code></p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+<td><p>8</p></td>
+<td><p>18,452</p></td>
+<td><p>13,051</p></td>
+<td><p>5.852</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">keccak256</span></code></p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
+<td><p>8</p></td>
+<td><p>18,403</p></td>
+<td><p>13,051</p></td>
+<td><p>6.583</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">keccak256</span></code></p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
+<td><p>5</p></td>
+<td><p>18,403</p></td>
+<td><p>13,051</p></td>
+<td><p>3.583</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha3-256</span></code></p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7a200tfbg484-2</span></code></p></td>
+<td><p>8</p></td>
+<td><p>18,443</p></td>
+<td><p>13,051</p></td>
+<td><p>4.889</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha3-256</span></code></p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+<td><p>6.66667</p></td>
+<td><p>18,443</p></td>
+<td><p>13,051</p></td>
+<td><p>4.519</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha3-256</span></code></p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xc7k325tffg900-2</span></code></p></td>
+<td><p>8</p></td>
+<td><p>18,443</p></td>
+<td><p>13,051</p></td>
+<td><p>5.852</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sha3-256</span></code></p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
+<td><p>8</p></td>
+<td><p>18,402</p></td>
+<td><p>13,051</p></td>
+<td><p>6.583</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sha3-256</span></code></p></td>
+<td><p>2</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xcvu9p-flgb2104-2-i</span></code></p></td>
+<td><p>5</p></td>
+<td><p>18,402</p></td>
+<td><p>13,051</p></td>
+<td><p>3.583</p></td>
+</tr>
 </tbody>
 </table>
-<p>Neither core uses block RAM or DSPs.</p>
+<p>No core uses block RAM or DSPs.</p>
+</section>
+<section id="tiles">
+<h2>Tiles<a class="headerlink" href="#tiles" title="Link to this heading">¶</a></h2>
+<p>A tile states the polars expression a core computes, so a query compiler can
+place the core for it. The group declares two.</p>
+<section id="sha256-digest">
+<h3><code class="docutils literal notranslate"><span class="pre">sha256-digest</span></code><a class="headerlink" href="#sha256-digest" title="Link to this heading">¶</a></h3>
+<p>Replaces each row with the SHA-256 digest of its value. The column’s value is
+the core’s whole input record (<code class="docutils literal notranslate"><span class="pre">source:</span> <span class="pre">row-record</span></code>) and the record the core
+returns is the result (<code class="docutils literal notranslate"><span class="pre">record:</span> <span class="pre">true</span></code>), so the tile wires no config port. The
+core is built to read the records the column stages as. A column of 64-bit
+integers is one word a row, <code class="docutils literal notranslate"><span class="pre">KEY_WORDS</span></code> 1, hashed as its eight little-endian
+bytes. A Binary column whose values are all <code class="docutils literal notranslate"><span class="pre">8</span> <span class="pre">*</span> <span class="pre">KEY_WORDS</span></code> bytes is
+<code class="docutils literal notranslate"><span class="pre">KEY_WORDS</span></code> words a row, the bytes packed little-endian as the core reads a
+key, for <code class="docutils literal notranslate"><span class="pre">KEY_WORDS</span></code> from 1 to its maximum of 6, which is 48 bytes. The four
+words of the digest read back as 32 bytes. One row comes out for each row in,
+in the order staged.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">map</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sha256</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dau_crypt.sha256(pl.col(&quot;message&quot;))</span></code>, importing <code class="docutils literal notranslate"><span class="pre">dau_crypt</span></code></p></li>
+</ul>
+<p>dau-polars lowers a query onto the tile where the expression is the one
+expression of a <code class="docutils literal notranslate"><span class="pre">select</span></code> or a <code class="docutils literal notranslate"><span class="pre">with_columns</span></code> over the staged table. For a
+<code class="docutils literal notranslate"><span class="pre">with_columns</span></code> the card reads only the hashed column and the host writes the
+digests among the table’s own columns. Anywhere else in a query the
+expression runs on the host. So does a column with a null, and a Binary
+column whose values are empty, of mixed lengths, not a multiple of 8 bytes, or
+longer than 48 bytes. The design is built per <code class="docutils literal notranslate"><span class="pre">KEY_WORDS</span></code> and is priced at
+the <code class="docutils literal notranslate"><span class="pre">KEY_WORDS</span></code> its core has a resource point for, 1 and 2; at any other it
+simulates but is not priced.</p>
+<p>On a board that reads wide beats and has proven a fan-out, dau-polars builds
+as many lanes of the core as its <code class="docutils literal notranslate"><span class="pre">ingest</span></code> says a front of one record a cycle
+can feed, four, behind <code class="docutils literal notranslate"><span class="pre">key-mask-dispatcher</span></code> and <code class="docutils literal notranslate"><span class="pre">record-gearbox</span></code>, for values
+of up to 32 bytes, the widest record the dispatcher takes whole. A value goes
+to the lane the low bits of its first word name, and the host puts the
+digests back in row order. That design simulates and is not priced:
+<code class="docutils literal notranslate"><span class="pre">record-gearbox</span></code> and the dispatcher’s whole-record input are measured at
+records of three words only. Each row returns four words through the lanes’
+shared 64-bit result writer, which bounds the rate before the cores do.</p>
+</section>
+<section id="hmac-sha256-digest">
+<h3><code class="docutils literal notranslate"><span class="pre">hmac-sha256-digest</span></code><a class="headerlink" href="#hmac-sha256-digest" title="Link to this heading">¶</a></h3>
+<p>Replaces each row with the HMAC-SHA256 of its value under a key. The value is
+staged and the digest read back as for <code class="docutils literal notranslate"><span class="pre">sha256-digest</span></code>, and a query lowers
+onto the tile in the same places. The key is the <code class="docutils literal notranslate"><span class="pre">key</span></code> argument of the
+expression and is no part of the design. The tile names
+<code class="docutils literal notranslate"><span class="pre">dau_crypt.golden.hmac_sha256:hmac_sha256_midstates</span></code> as the function that
+turns it into the values of <code class="docutils literal notranslate"><span class="pre">cfg_inner</span></code> and <code class="docutils literal notranslate"><span class="pre">cfg_outer</span></code>, which the design
+binds to zero. The host sets them for the job and clears them after it, so
+one built design serves any key.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kind</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">map</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Cores</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Arguments</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">key</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dau_crypt.hmac_sha256(pl.col(&quot;message&quot;),</span> <span class="pre">key=key)</span></code>, importing <code class="docutils literal notranslate"><span class="pre">dau_crypt</span></code></p></li>
+</ul>
+<p>A query’s key is in its plan, as polars writes a plugin call’s keyword
+arguments there. dau-polars holds it only to set the job up: it is in no
+printed or serialized plan, no residue, no design, and no file of a build.</p>
+</section>
 </section>
 <section id="host-expressions">
 <h2>Host expressions<a class="headerlink" href="#host-expressions" title="Link to this heading">¶</a></h2>
@@ -459,8 +784,9 @@ RustCrypto <code class="docutils literal notranslate"><span class="pre">sha2</sp
 with no card and no other dau package. The query plan records it as an
 <code class="docutils literal notranslate"><span class="pre">FfiPlugin</span></code> node whose <code class="docutils literal notranslate"><span class="pre">symbol</span></code> is the function’s name and whose <code class="docutils literal notranslate"><span class="pre">kwargs</span></code>
 are its keyword arguments, so a compiler that reads the plan can tell which
-digest a query computes. No tile maps these expressions onto the cores yet,
-so a query runs them on the host.</p>
+digest a query computes. The <code class="docutils literal notranslate"><span class="pre">sha256-digest</span></code> and <code class="docutils literal notranslate"><span class="pre">hmac-sha256-digest</span></code> tiles
+map <code class="docutils literal notranslate"><span class="pre">sha256</span></code> and <code class="docutils literal notranslate"><span class="pre">hmac_sha256</span></code> onto their cores. No tile maps the other two
+yet, so a query runs them on the host.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">dau_crypt</span>
@@ -591,6 +917,15 @@ its 18 threads.</p>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#resource-points">Resource points</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#tiles">Tiles</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#sha256-digest">sha256-digest</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#hmac-sha256-digest">hmac-sha256-digest</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#host-expressions">Host expressions</a>

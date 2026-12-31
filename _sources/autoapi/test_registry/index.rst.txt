@@ -18,6 +18,7 @@ Attributes
    test_registry.CORES
    test_registry.SHARED
    test_registry.DEPENDS
+   test_registry.TILES
    test_registry.UNMEASURED
 
 
@@ -29,6 +30,8 @@ Functions
    test_registry.test_the_group_composes_from_the_installed_entry_point
    test_registry.test_the_cores_compose_under_this_packages_group
    test_registry.test_the_cores_share_their_row_stages
+   test_registry.test_a_tile_maps_a_column_through_its_core_as_the_host_expression_does
+   test_registry.test_the_keyed_tile_sets_the_key_s_two_states_for_a_job
 
 
 Module Contents
@@ -39,6 +42,8 @@ Module Contents
 .. py:data:: SHARED
 
 .. py:data:: DEPENDS
+
+.. py:data:: TILES
 
 .. py:data:: UNMEASURED
    :type:  frozenset[str]
@@ -54,4 +59,18 @@ Module Contents
 .. py:function:: test_the_cores_compose_under_this_packages_group(name: str) -> None
 
 .. py:function:: test_the_cores_share_their_row_stages() -> None
+
+.. py:function:: test_a_tile_maps_a_column_through_its_core_as_the_host_expression_does(name: str) -> None
+
+   The tile's shape is the host expression as a query writes it. The
+   column is the whole record its core reads and the core's output record
+   is the result, so the tile wires no config port.
+
+
+.. py:function:: test_the_keyed_tile_sets_the_key_s_two_states_for_a_job() -> None
+
+   The key is an argument of the host expression. The core takes its
+   two midstates, on ports a job sets, and the tile names the function
+   that computes them: the key is in no design.
+
 

@@ -256,6 +256,9 @@
     <a href="#test_registry.DEPENDS">DEPENDS</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_registry.TILES">TILES</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_registry.UNMEASURED">UNMEASURED</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -266,6 +269,12 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_registry.test_the_cores_share_their_row_stages">test_the_cores_share_their_row_stages()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_registry.test_a_tile_maps_a_column_through_its_core_as_the_host_expression_does">test_a_tile_maps_a_column_through_its_core_as_the_host_expression_does()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_registry.test_the_keyed_tile_sets_the_key_s_two_states_for_a_job">test_the_keyed_tile_sets_the_key_s_two_states_for_a_job()</a>
   </li>
 </ul>
 </div>
@@ -300,7 +309,10 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#test_registry.DEPENDS" title="test_registry.DEPENDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DEPENDS</span></code></a></p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#test_registry.UNMEASURED" title="test_registry.UNMEASURED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UNMEASURED</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_registry.TILES" title="test_registry.TILES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TILES</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_registry.UNMEASURED" title="test_registry.UNMEASURED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UNMEASURED</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -318,6 +330,12 @@
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#test_registry.test_the_cores_share_their_row_stages" title="test_registry.test_the_cores_share_their_row_stages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_cores_share_their_row_stages</span></code></a>() → None</p></td>
 <td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_registry.test_a_tile_maps_a_column_through_its_core_as_the_host_expression_does" title="test_registry.test_a_tile_maps_a_column_through_its_core_as_the_host_expression_does"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_tile_maps_a_column_through_its_core_as_the_host_expression_does</span></code></a>(name) → None</p></td>
+<td><p>The tile's shape is the host expression as a query writes it. The</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_registry.test_the_keyed_tile_sets_the_key_s_two_states_for_a_job" title="test_registry.test_the_keyed_tile_sets_the_key_s_two_states_for_a_job"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_keyed_tile_sets_the_key_s_two_states_for_a_job</span></code></a>() → None</p></td>
+<td><p>The key is an argument of the host expression. The core takes its</p></td>
 </tr>
 </tbody>
 </table>
@@ -337,6 +355,11 @@
 <dl class="py data">
 <dt class="sig sig-object py" id="test_registry.DEPENDS">
 <span class="sig-prename descclassname"><span class="pre">test_registry.</span></span><span class="sig-name descname"><span class="pre">DEPENDS</span></span><a class="headerlink" href="#test_registry.DEPENDS" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="test_registry.TILES">
+<span class="sig-prename descclassname"><span class="pre">test_registry.</span></span><span class="sig-name descname"><span class="pre">TILES</span></span><a class="headerlink" href="#test_registry.TILES" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py data">
@@ -362,6 +385,22 @@ nothing.</p>
 <dt class="sig sig-object py" id="test_registry.test_the_cores_share_their_row_stages">
 <span class="sig-prename descclassname"><span class="pre">test_registry.</span></span><span class="sig-name descname"><span class="pre">test_the_cores_share_their_row_stages</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_registry.test_the_cores_share_their_row_stages" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_registry.test_a_tile_maps_a_column_through_its_core_as_the_host_expression_does">
+<span class="sig-prename descclassname"><span class="pre">test_registry.</span></span><span class="sig-name descname"><span class="pre">test_a_tile_maps_a_column_through_its_core_as_the_host_expression_does</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_registry.test_a_tile_maps_a_column_through_its_core_as_the_host_expression_does" title="Link to this definition">¶</a></dt>
+<dd><p>The tile’s shape is the host expression as a query writes it. The
+column is the whole record its core reads and the core’s output record
+is the result, so the tile wires no config port.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_registry.test_the_keyed_tile_sets_the_key_s_two_states_for_a_job">
+<span class="sig-prename descclassname"><span class="pre">test_registry.</span></span><span class="sig-name descname"><span class="pre">test_the_keyed_tile_sets_the_key_s_two_states_for_a_job</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_registry.test_the_keyed_tile_sets_the_key_s_two_states_for_a_job" title="Link to this definition">¶</a></dt>
+<dd><p>The key is an argument of the host expression. The core takes its
+two midstates, on ports a job sets, and the tile names the function
+that computes them: the key is in no design.</p>
+</dd></dl>
 
 </section>
 </section>
@@ -418,6 +457,9 @@ nothing.</p>
     <a href="#test_registry.DEPENDS">DEPENDS</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_registry.TILES">TILES</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_registry.UNMEASURED">UNMEASURED</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -428,6 +470,12 @@ nothing.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_registry.test_the_cores_share_their_row_stages">test_the_cores_share_their_row_stages()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_registry.test_a_tile_maps_a_column_through_its_core_as_the_host_expression_does">test_a_tile_maps_a_column_through_its_core_as_the_host_expression_does()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_registry.test_the_keyed_tile_sets_the_key_s_two_states_for_a_job">test_the_keyed_tile_sets_the_key_s_two_states_for_a_job()</a>
   </li>
 </ul>
 
