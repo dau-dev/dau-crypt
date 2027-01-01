@@ -575,6 +575,58 @@ sha256-two-block:
       default: 4
       maximum: 4
 
+popcount-similarity:
+  _target_: dau_core.cores.CoreDefinition
+  name: popcount-similarity
+  kind: operator
+  module: dau_popcount_similarity
+  source: dau_popcount_similarity.sv
+  source_package: dau_crypt.hdl
+  description: 'Threshold similarity of 1,024-bit bit vectors (Bloom filters for record linkage, molecular fingerprints)
+    against a tile of library vectors in on-chip memory. With c = popcount(q & l), pq = popcount(q) and pl = popcount(l),
+    a query and a tile row pass when ACOEF * c >= P * (pq + pl): Dice >= P/D is ACOEF = 2D and Tanimoto >= P/D is ACOEF
+    = P + D. A vector is 16 words, word 0 = bits 63..0. MEMORY-BACKED: a LOAD batch writes the tile, an 8-word header
+    (word 0 ACOEF in bits 7..0 and P in bits 15..8, word 1 count of 0 to ROWS, word 2 limit, words 3 to 7 zero) then count
+    rows; an image of any length other than 8 + 16 * count words, or with count above ROWS, is ERR_LOAD (3) and leaves no
+    row loaded. A row batch is query vectors numbered from 0; the core compares K at a time against rows 0 to count-1 and
+    emits one record per passing pair, the query index in bits 31..0 and the tile row in bits 63..32, in no set order.
+    The next K queries arrive in a second buffer while the current K are compared, so K queries cost max(16 * K, K + count
+    + 4) cycles. Silent on success: output_last rides the last record, and a batch with no passing pair closes out with a
+    success status. Errors close the batch out once the records already forwarded have left: a query torn by input_last
+    ERR_STREAM (2), a passing pair beyond the limit ERR_LIMIT (4) after the first limit records (a limit of 0 allows no
+    record). A batch is accepted once the one before it has closed out.'
+  golden: dau_crypt.golden.popcount_similarity:popcount_similarity_records
+  bench: dau_crypt.tests.dau_popcount_similarity_tb
+  contract_kind: row-stream
+  record_words: 16
+  output_record_words: 1
+  # A row is a 16-word query, and the input takes a word a cycle while the
+  # compare of K queries, K + count + 4 cycles, fits in the 16 * K cycles
+  # their words take: count <= 15 * K - 4, which the default shape meets
+  # at every count it can load. Above that the rate is K / (K + count + 4)
+  # rows a cycle, which the schema cannot state; the bench's rate probe
+  # runs inside the first regime.
+  ingest:
+    rows: 1
+    per_cycles: 16
+  success_close_out: false
+  # the image is 64-bit words in the layout above, two 32-bit words each
+  load_image: words-32
+  parameters:
+    # every bound mirrors the RTL elaboration guards, which also need K to
+    # be a multiple of G
+    K:
+      default: 32
+      minimum: 2
+    G:
+      default: 16
+      minimum: 2
+      power_of_two: true
+    ROWS:
+      default: 256
+      minimum: 2
+      power_of_two: true
+
 sha256-digest:
   _target_: dau_core.tiles.TileDefinition
   name: sha256-digest
