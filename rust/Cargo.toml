@@ -15,5 +15,6 @@ crate-type = ["rlib"]
 
 [dependencies]
 hmac = "0.13"
+rayon = "1"
 sha2 = "0.11"
 sha3 = "0.12"
