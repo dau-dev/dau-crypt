@@ -414,6 +414,7 @@ name = "dau_crypt"
 version = "0.0.1"
 dependencies = [
  "hmac",
+ "rayon",
  "sha2",
  "sha3",
 ]
