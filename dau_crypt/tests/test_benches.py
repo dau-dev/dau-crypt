@@ -81,3 +81,13 @@ def test_sha256_two_block_shapes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     monkeypatch.setenv("DAU_SHA256_TWO_BLOCK_KEY_WORDS", str(key_words))
     monkeypatch.setenv("DAU_SHA256_TWO_BLOCK_DIGEST_WORDS", str(digest_words))
     _core(tmp_path, "sha256-two-block", {"KEY_WORDS": key_words, "DIGEST_WORDS": digest_words})
+
+
+@pytest.mark.parametrize(("k", "g", "rows"), [(8, 4, 64), (8, 8, 256), (16, 8, 64), (16, 16, 256)])
+def test_popcount_similarity_shapes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, k: int, g: int, rows: int) -> None:
+    """One hit group and several, at two tile depths. At K 8 and 256 rows a
+    full tile's compare takes longer than the group's input."""
+    monkeypatch.setenv("DAU_POPCOUNT_SIMILARITY_K", str(k))
+    monkeypatch.setenv("DAU_POPCOUNT_SIMILARITY_G", str(g))
+    monkeypatch.setenv("DAU_POPCOUNT_SIMILARITY_ROWS", str(rows))
+    _core(tmp_path, "popcount-similarity", {"K": k, "G": g, "ROWS": rows})

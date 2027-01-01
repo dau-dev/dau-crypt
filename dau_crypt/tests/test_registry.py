@@ -8,9 +8,16 @@ from importlib.util import find_spec
 
 import pytest
 
-from dau_crypt.golden import hmac_sha256, keccak, sha256
+from dau_crypt.golden import hmac_sha256, keccak, popcount_similarity, sha256
 
-CORES = {"sha256": sha256, "sha256-two-block": sha256, "hmac-sha256": hmac_sha256, "keccak256": keccak, "sha3-256": keccak}
+CORES = {
+    "sha256": sha256,
+    "sha256-two-block": sha256,
+    "hmac-sha256": hmac_sha256,
+    "keccak256": keccak,
+    "sha3-256": keccak,
+    "popcount-similarity": popcount_similarity,
+}
 # the row stages the cores share, each with the stages it depends on: no
 # golden or bench of their own, since each core's bench simulates them
 SHARED = {"sha256-rows": (), "digest-rows": (), "keccak-rows": ("digest-rows",)}
@@ -21,12 +28,13 @@ DEPENDS = {
     "hmac-sha256": ("sha256-rows",),
     "keccak256": ("keccak-rows",),
     "sha3-256": ("keccak-rows",),
+    "popcount-similarity": (),
 }
 # the tiles, each with the core it puts behind a host expression
 TILES = {"sha256-digest": "sha256", "hmac-sha256-digest": "hmac-sha256"}
 # cores with no synthesis point yet: they price no design until measured, and
 # this set only shrinks
-UNMEASURED: frozenset[str] = frozenset()
+UNMEASURED: frozenset[str] = frozenset({"popcount-similarity"})
 
 
 def test_the_group_composes_from_the_installed_entry_point() -> None:

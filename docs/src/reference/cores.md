@@ -4,7 +4,7 @@ The cores and the tiles in the `dau-crypt` group, declared in
 `dau_crypt/config/dau-crypt/cores.yaml`. Select the group with
 `+dau-crypt=cores`.
 
-All five cores are row stages with the same row contract. A row in is
+The five digest cores are row stages with the same row contract. A row in is
 `KEY_WORDS` 64-bit words, `8 * KEY_WORDS` bytes packed little-endian, the way
 a host buffer of fixed-width keys reads as `uint64`. The row out is the
 leading `DIGEST_WORDS` words of the digest, packed the same way. One row in
@@ -20,7 +20,7 @@ keys into stream words and unpacks digests from them.
 `sha256-two-block` (default 8), and 1 to 16 for `keccak256` and `sha3-256`.
 A row of at most 48 bytes pads into one 512-bit SHA-256 block and a row of
 56 to 112 bytes into two. A row of at most 128 bytes pads into one 136-byte
-Keccak block. All five cores are silent on success. A row torn by `input_last` before its last word is `ERR_STREAM`
+Keccak block. All five digest cores are silent on success. A row torn by `input_last` before its last word is `ERR_STREAM`
 (2), reported once the rows already forwarded have left.
 
 `sha256` and `hmac-sha256` share one row stage, `sha256-rows`
@@ -101,6 +101,72 @@ Replaces each row with the leading words of its SHA3-256 (FIPS 202) digest
 (first padding byte 0x06). A row costs one Keccak-f[1600] permutation. The
 golden is `dau_crypt.golden.keccak:sha3_256_digest`, which calls `hashlib`.
 
+## `popcount-similarity`
+
+Compares 1,024-bit bit vectors, such as the Bloom filters of record linkage
+or molecular fingerprints, with a tile of library vectors in on-chip memory,
+and emits one record for each pair that passes a threshold. With
+`c = popcount(q & l)`, `pq = popcount(q)` and `pl = popcount(l)`, query `q`
+and tile row `l` pass when `ACOEF * c >= P * (pq + pl)`. Dice >= P/D is
+`ACOEF = 2 * D` and Tanimoto >= P/D is `ACOEF = P + D`, with `ACOEF` and `P`
+8-bit. The arithmetic is integer and has no division. Two all-zero vectors
+pass, so the core masks unused query slots and tile rows by count. The golden
+is `dau_crypt.golden.popcount_similarity:popcount_similarity_records`, and
+`popcount_similarity_image` in the same module builds the LOAD image.
+
+| Parameter | Default | Range                        | Meaning                                        |
+| --------- | ------- | ---------------------------- | ---------------------------------------------- |
+| `K`       | 32      | 2 or more, a multiple of `G` | Queries compared with each tile row in a cycle |
+| `G`       | 16      | A power of two, 2 or more    | Engines that share one hit FIFO                |
+| `ROWS`    | 256     | A power of two, 2 or more    | Depth of the tile memory, in vectors           |
+
+A vector is 16 64-bit words, word 0 being bits 63..0. A LOAD batch
+(`cfg_load` 1) writes the tile and its settings, which serve every row batch
+until the next LOAD:
+
+| Words            | Bits  | Field                                            |
+| ---------------- | ----- | ------------------------------------------------ |
+| 0                | 7..0  | `ACOEF`                                          |
+| 0                | 15..8 | `P`                                              |
+| 1                | 63..0 | `count`, the number of tile rows, 0 to `ROWS`    |
+| 2                | 63..0 | `limit`, the most records one row batch may emit |
+| 3 to 7           |       | Reserved, zero                                   |
+| `8 + 16 * r + w` | 63..0 | Bits `64 * w + 63` to `64 * w` of tile row `r`   |
+
+An image of any length other than `8 + 16 * count` words, or with `count`
+above `ROWS`, is `ERR_LOAD` (3) and leaves no tile row loaded. A good image
+closes out with a success status.
+
+A row batch (`cfg_load` 0) is query vectors, numbered from 0 in the order
+they arrive. Each passing pair is one 64-bit record out, the query index in
+bits 31..0 and the tile row in bits 63..32. Records leave in the order the
+compares find them, which is no set order, so the golden returns a set. The
+core is silent on success: `output_last` rides the batch's last record, and a
+batch in which no pair passes closes out with a success status, since a
+batch of no records cannot be put on the stream. Placed in front of
+`record-terminal`, the core's records are the lane's result. Errors close the
+batch out once the records already forwarded have left. A query torn by
+`input_last` is `ERR_STREAM` (2). A passing pair beyond `limit` is
+`ERR_LIMIT` (4): the first `limit` records are forwarded, later ones are
+dropped, and the rest of the batch's input is consumed. A `limit` of 0 allows no
+record.
+
+The core gathers `K` queries in one half of a double buffer, shifts them into
+a chain of `K` compare engines, and replays tile rows 0 to `count - 1` past
+them, one row a cycle. The next `K` queries arrive in the other half while
+the current ones are compared, so `K` queries cost
+`max(16 * K, K + count + 4)` cycles, and the input takes a word every cycle
+while `count <= 15 * K - 4`. A final group of fewer than `K` queries is
+compared too, and its unused slots emit no record. The registry declares an
+ingest of one row every 16 cycles, the rate of the first regime. Above it the
+rate is `K / (K + count + 4)` rows a cycle, which depends on the loaded
+`count` and cannot be declared. At the default shape every `count` the tile
+allows is in the first regime.
+
+The tile is 16 banks of `ROWS` 64-bit words and the query buffer 16 banks of
+`2 * 2**ceil(log2(K))` 64-bit words, both written for ordinary RAM inference.
+Each engine takes its product `ACOEF * c` in a DSP.
+
 ## Resource points
 
 Out-of-context synthesis at `DIGEST_WORDS` 4 and the `KEY_WORDS` shown, all
@@ -146,7 +212,8 @@ for its part, clock and parameters. `sha256-rows`, `digest-rows` and
 | `sha3-256`         | 2           | `xcvu9p-flgb2104-2-i` | 8          | 18,402 | 13,051 | 6.583    |
 | `sha3-256`         | 2           | `xcvu9p-flgb2104-2-i` | 5          | 18,402 | 13,051 | 3.583    |
 
-No core uses block RAM or DSPs.
+None of these cores uses block RAM or DSPs. `popcount-similarity` has no
+resource point yet, so it prices no design until it is measured.
 
 ## Tiles
 
