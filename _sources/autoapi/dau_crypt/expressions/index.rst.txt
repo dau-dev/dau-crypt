@@ -20,8 +20,8 @@ dau_crypt.expressions
    other dtype is an error. The result is a Binary column of the full 32-byte
    digest, and a null stays null.
 
-   ``import dau_crypt`` works without the compiled library. Only calling one of
-   these functions needs it.
+   ``import dau_crypt`` works without the compiled library and without polars.
+   Only calling one of these functions needs them.
 
 
 

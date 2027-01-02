@@ -11,6 +11,7 @@ Submodules
    :maxdepth: 1
 
    /autoapi/dau_crypt/config/index
+   /autoapi/dau_crypt/direct/index
    /autoapi/dau_crypt/expressions/index
    /autoapi/dau_crypt/golden/index
    /autoapi/dau_crypt/hdl/index
@@ -30,6 +31,7 @@ Functions
 
 .. autoapisummary::
 
+   dau_crypt.digests
    dau_crypt.hmac_sha256
    dau_crypt.keccak256
    dau_crypt.sha3_256
@@ -42,6 +44,19 @@ Package Contents
 
 .. py:data:: __version__
    :value: '0.0.1'
+
+
+.. py:function:: digests(values: polars.Series, algorithm: str, key: bytes | bytearray | memoryview | None = None) -> polars.Series
+                 digests(values: collections.abc.Sequence[bytes | bytearray | None], algorithm: str, key: bytes | bytearray | memoryview | None = None) -> list[bytes | None]
+
+   The ``algorithm`` digest of each value, as the expression of that name
+   computes it; ``key`` is the key of ``hmac_sha256`` and of no other, as
+   ``bytes``, ``bytearray`` or ``memoryview``.
+
+   A Series (Binary, Int64 or UInt64) gives a Binary Series with its name
+   and nulls. A sequence of ``bytes`` or ``bytearray`` values gives a list of
+   32-byte ``bytes``, with ``None`` for ``None``. One ``bytes``,
+   ``bytearray`` or ``memoryview`` is not a batch and raises ``TypeError``.
 
 
 .. py:function:: hmac_sha256(expr: polars.Expr | str, key: bytes) -> polars.Expr

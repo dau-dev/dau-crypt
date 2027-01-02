@@ -527,6 +527,11 @@ window.runMermaid = runMermaid;</script>
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../autoapi/dau_crypt/direct/index.html">
+      <span class="fd-link-text">dau_crypt.direct</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../autoapi/dau_crypt/expressions/index.html">
       <span class="fd-link-text">dau_crypt.expressions</span>
     </a>
@@ -680,16 +685,17 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">other dtype is an error. The result is a Binary column of the full 32-byte</span>
 <span class="sd">digest, and a null stays null.</span>
 
-<span class="sd">``import dau_crypt`` works without the compiled library. Only calling one of</span>
-<span class="sd">these functions needs it.</span>
+<span class="sd">``import dau_crypt`` works without the compiled library and without polars.</span>
+<span class="sd">Only calling one of these functions needs them.</span>
 <span class="sd">"""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">polars.plugins</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_plugin_function</span>
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"hmac_sha256"</span><span class="p">,</span> <span class="s2">"keccak256"</span><span class="p">,</span> <span class="s2">"sha3_256"</span><span class="p">,</span> <span class="s2">"sha256"</span><span class="p">)</span>
 
@@ -704,7 +710,18 @@ window.runMermaid = runMermaid;</script>
     <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"the dau_crypt native library is not built: no compiled library in </span><span class="si">{</span><span class="n">_PACKAGE</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_key</span><span class="p">(</span><span class="n">key</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""An HMAC key as bytes, from a ``bytes``, ``bytearray`` or ``memoryview``.</span>
+<span class="sd">    Direct calls reject integers because ``bytes(3)`` makes three zero</span>
+<span class="sd">    bytes. The expression accepts integer samples for tile discovery."""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">(</span><span class="nb">bytes</span><span class="p">,</span> <span class="nb">bytearray</span><span class="p">,</span> <span class="nb">memoryview</span><span class="p">)):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dau_crypt.digests expects a key of bytes, bytearray or memoryview, not </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_digest</span><span class="p">(</span><span class="n">function</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">expr</span><span class="p">:</span> <span class="n">pl</span><span class="o">.</span><span class="n">Expr</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pl</span><span class="o">.</span><span class="n">Expr</span><span class="p">:</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">polars.plugins</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_plugin_function</span>
+
     <span class="k">return</span> <span class="n">register_plugin_function</span><span class="p">(</span><span class="n">plugin_path</span><span class="o">=</span><span class="n">_library</span><span class="p">(),</span> <span class="n">function_name</span><span class="o">=</span><span class="n">function</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="n">expr</span><span class="p">,</span> <span class="n">kwargs</span><span class="o">=</span><span class="n">kwargs</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span> <span class="n">is_elementwise</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 

@@ -35,6 +35,7 @@ dau-crypt holds cryptographic cores for dau and the tiles that put them behind p
 - The `sha256-digest` tile puts the `sha256` core behind `dau_crypt.sha256` over a column of 64-bit integers or of Binary values of one length, a multiple of 8 bytes up to 48: the column's value is the core's whole input record and the digest is the record it returns, so a query compiler maps the column to its digests with no field select.
 - The `hmac-sha256-digest` tile puts the `hmac-sha256` core behind `dau_crypt.hmac_sha256` over the same columns. The key is an argument of the expression: the tile names the function that turns it into the core's two midstates, which the host sets for the job, so one built design serves any key.
 - `dau_crypt.sha256`, `dau_crypt.hmac_sha256`, `dau_crypt.keccak256` and `dau_crypt.sha3_256` compute the same digests on the host, as native polars expressions over a Binary column of any length or a 64-bit integer column. Each returns the full 32-byte digest. Polars has no digest expressions of its own.
+- `dau_crypt.digests(values, algorithm, key=None)` computes the same bytes directly on a list of `bytes` or a polars Series, with no frame or query. It runs only on the CPU.
 - `dau_crypt.dice_matches(expr, library, threshold)` is the comparison step of privacy-preserving record linkage, on the host. For each 128-byte Bloom filter of a Binary column, it returns the ascending row indices of the filters in `library` whose Dice coefficient with it is at least `threshold`, as a `List(UInt32)` column. It compares with integers only, so it gives the same answer as its golden, `dau_crypt.golden.similarity`. It runs on all cores.
 
 ## Documentation
@@ -46,7 +47,8 @@ The full documentation is at
   [Develop and contribute](docs/src/how-to/develop.md).
 - **Reference**: [Cores and host expressions](docs/src/reference/cores.md):
   the cores and the tile the group declares, with their parameters and config
-  ports, the polars expressions that compute the same bytes on the host, and
+  ports, the polars expressions that compute the same bytes on the host,
+  direct calls over byte buffers and Series, and
   Dice matching of Bloom filters.
 
 ## Installation

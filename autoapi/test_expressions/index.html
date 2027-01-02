@@ -123,6 +123,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../dau_crypt/direct/index.html">
+      <span class="fd-link-text">dau_crypt.direct</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../dau_crypt/expressions/index.html">
       <span class="fd-link-text">dau_crypt.expressions</span>
     </a>
@@ -283,6 +288,15 @@
     <a href="#test_expressions.CASES">CASES</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.DIRECT">DIRECT</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.PAIRED">PAIRED</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.PAIRED_IDS">PAIRED_IDS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_expressions.test_the_sponge_matches_hashlib_through_sha3_256">test_the_sponge_matches_hashlib_through_sha3_256()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -305,6 +319,36 @@
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_expressions.test_calling_without_the_library_says_it_is_not_built">test_calling_without_the_library_says_it_is_not_built()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions._buffers">_buffers()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_buffers_give_the_bytes_of_the_golden_and_the_expression_in_order">test_buffers_give_the_bytes_of_the_golden_and_the_expression_in_order()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_a_series_gives_what_the_expression_gives">test_a_series_gives_what_the_expression_gives()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_no_values_give_no_digests">test_no_values_give_no_digests()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_a_direct_call_refuses_what_the_expressions_do_not_take">test_a_direct_call_refuses_what_the_expressions_do_not_take()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_a_direct_call_without_the_library_says_it_is_not_built">test_a_direct_call_without_the_library_says_it_is_not_built()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_the_config_and_a_buffer_call_work_without_polars">test_the_config_and_a_buffer_call_work_without_polars()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_a_key_that_is_not_bytes_is_refused">test_a_key_that_is_not_bytes_is_refused()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_a_key_buffer_gives_the_hmac_of_its_bytes">test_a_key_buffer_gives_the_hmac_of_its_bytes()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_one_buffer_is_not_a_batch">test_one_buffer_is_not_a_batch()</a>
   </li>
 </ul>
 </div>
@@ -335,6 +379,15 @@
 <td><p></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#test_expressions.CASES" title="test_expressions.CASES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CASES</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_expressions.DIRECT" title="test_expressions.DIRECT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DIRECT</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_expressions.PAIRED" title="test_expressions.PAIRED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PAIRED</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_expressions.PAIRED_IDS" title="test_expressions.PAIRED_IDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PAIRED_IDS</span></code></a></p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -380,6 +433,36 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#test_expressions.test_calling_without_the_library_says_it_is_not_built" title="test_expressions.test_calling_without_the_library_says_it_is_not_built"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_calling_without_the_library_says_it_is_not_built</span></code></a>(...) → None</p></td>
 <td><p></p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_expressions._buffers" title="test_expressions._buffers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_buffers</span></code></a>(seed) → list[bytes | bytearray | None]</p></td>
+<td><p>Values around every block boundary of both hashes, longer ones, and</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_expressions.test_buffers_give_the_bytes_of_the_golden_and_the_expression_in_order" title="test_expressions.test_buffers_give_the_bytes_of_the_golden_and_the_expression_in_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_buffers_give_the_bytes_of_the_golden_and_the_expression_in_order</span></code></a>(...) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_expressions.test_a_series_gives_what_the_expression_gives" title="test_expressions.test_a_series_gives_what_the_expression_gives"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_series_gives_what_the_expression_gives</span></code></a>(...) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_expressions.test_no_values_give_no_digests" title="test_expressions.test_no_values_give_no_digests"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_no_values_give_no_digests</span></code></a>(algorithm) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_expressions.test_a_direct_call_refuses_what_the_expressions_do_not_take" title="test_expressions.test_a_direct_call_refuses_what_the_expressions_do_not_take"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_direct_call_refuses_what_the_expressions_do_not_take</span></code></a>() → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_expressions.test_a_direct_call_without_the_library_says_it_is_not_built" title="test_expressions.test_a_direct_call_without_the_library_says_it_is_not_built"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_direct_call_without_the_library_says_it_is_not_built</span></code></a>(...) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_expressions.test_the_config_and_a_buffer_call_work_without_polars" title="test_expressions.test_the_config_and_a_buffer_call_work_without_polars"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_the_config_and_a_buffer_call_work_without_polars</span></code></a>() → None</p></td>
+<td><p>Hydra's discovery imports <code class="docutils literal notranslate"><span class="pre">dau_crypt.config</span></code>, which imports the</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_expressions.test_a_key_that_is_not_bytes_is_refused" title="test_expressions.test_a_key_that_is_not_bytes_is_refused"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_key_that_is_not_bytes_is_refused</span></code></a>(key) → None</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bytes(3)</span></code> is three zero bytes, so an integer key would hash silently.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#test_expressions.test_a_key_buffer_gives_the_hmac_of_its_bytes" title="test_expressions.test_a_key_buffer_gives_the_hmac_of_its_bytes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_a_key_buffer_gives_the_hmac_of_its_bytes</span></code></a>(key) → None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#test_expressions.test_one_buffer_is_not_a_batch" title="test_expressions.test_one_buffer_is_not_a_batch"><code class="xref py py-obj docutils literal notranslate"><span class="pre">test_one_buffer_is_not_a_batch</span></code></a>(values) → None</p></td>
+<td><p></p></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -420,6 +503,21 @@ block through the golden’s permutation.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="test_expressions.CASES">
 <span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">CASES</span></span><a class="headerlink" href="#test_expressions.CASES" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="test_expressions.DIRECT">
+<span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">DIRECT</span></span><a class="headerlink" href="#test_expressions.DIRECT" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="test_expressions.PAIRED">
+<span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">PAIRED</span></span><a class="headerlink" href="#test_expressions.PAIRED" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="test_expressions.PAIRED_IDS">
+<span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">PAIRED_IDS</span></span><a class="headerlink" href="#test_expressions.PAIRED_IDS" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
@@ -464,6 +562,61 @@ function, and for HMAC the key among its keyword arguments.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="test_expressions.test_calling_without_the_library_says_it_is_not_built">
 <span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">test_calling_without_the_library_says_it_is_not_built</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_expressions.test_calling_without_the_library_says_it_is_not_built" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_expressions._buffers">
+<span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">_buffers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">bytes</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">bytearray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#test_expressions._buffers" title="Link to this definition">¶</a></dt>
+<dd><p>Values around every block boundary of both hashes, longer ones, and
+nulls, in a shuffled order, some of them as bytearray.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_expressions.test_buffers_give_the_bytes_of_the_golden_and_the_expression_in_order">
+<span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">test_buffers_give_the_bytes_of_the_golden_and_the_expression_in_order</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">algorithm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">golden</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_expressions.test_buffers_give_the_bytes_of_the_golden_and_the_expression_in_order" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_expressions.test_a_series_gives_what_the_expression_gives">
+<span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">test_a_series_gives_what_the_expression_gives</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">algorithm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">golden</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_expressions.test_a_series_gives_what_the_expression_gives" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_expressions.test_no_values_give_no_digests">
+<span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">test_no_values_give_no_digests</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">algorithm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_expressions.test_no_values_give_no_digests" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_expressions.test_a_direct_call_refuses_what_the_expressions_do_not_take">
+<span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">test_a_direct_call_refuses_what_the_expressions_do_not_take</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_expressions.test_a_direct_call_refuses_what_the_expressions_do_not_take" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_expressions.test_a_direct_call_without_the_library_says_it_is_not_built">
+<span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">test_a_direct_call_without_the_library_says_it_is_not_built</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">monkeypatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tmp_path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_expressions.test_a_direct_call_without_the_library_says_it_is_not_built" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_expressions.test_the_config_and_a_buffer_call_work_without_polars">
+<span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">test_the_config_and_a_buffer_call_work_without_polars</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_expressions.test_the_config_and_a_buffer_call_work_without_polars" title="Link to this definition">¶</a></dt>
+<dd><p>Hydra’s discovery imports <code class="docutils literal notranslate"><span class="pre">dau_crypt.config</span></code>, which imports the
+package; neither it nor a digest of buffers needs polars.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_expressions.test_a_key_that_is_not_bytes_is_refused">
+<span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">test_a_key_that_is_not_bytes_is_refused</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_expressions.test_a_key_that_is_not_bytes_is_refused" title="Link to this definition">¶</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">bytes(3)</span></code> is three zero bytes, so an integer key would hash silently.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_expressions.test_a_key_buffer_gives_the_hmac_of_its_bytes">
+<span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">test_a_key_buffer_gives_the_hmac_of_its_bytes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_expressions.test_a_key_buffer_gives_the_hmac_of_its_bytes" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="test_expressions.test_one_buffer_is_not_a_batch">
+<span class="sig-prename descclassname"><span class="pre">test_expressions.</span></span><span class="sig-name descname"><span class="pre">test_one_buffer_is_not_a_batch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#test_expressions.test_one_buffer_is_not_a_batch" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </section>
@@ -533,6 +686,15 @@ function, and for HMAC the key among its keyword arguments.</p>
     <a href="#test_expressions.CASES">CASES</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.DIRECT">DIRECT</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.PAIRED">PAIRED</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.PAIRED_IDS">PAIRED_IDS</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#test_expressions.test_the_sponge_matches_hashlib_through_sha3_256">test_the_sponge_matches_hashlib_through_sha3_256()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -555,6 +717,36 @@ function, and for HMAC the key among its keyword arguments.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#test_expressions.test_calling_without_the_library_says_it_is_not_built">test_calling_without_the_library_says_it_is_not_built()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions._buffers">_buffers()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_buffers_give_the_bytes_of_the_golden_and_the_expression_in_order">test_buffers_give_the_bytes_of_the_golden_and_the_expression_in_order()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_a_series_gives_what_the_expression_gives">test_a_series_gives_what_the_expression_gives()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_no_values_give_no_digests">test_no_values_give_no_digests()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_a_direct_call_refuses_what_the_expressions_do_not_take">test_a_direct_call_refuses_what_the_expressions_do_not_take()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_a_direct_call_without_the_library_says_it_is_not_built">test_a_direct_call_without_the_library_says_it_is_not_built()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_the_config_and_a_buffer_call_work_without_polars">test_the_config_and_a_buffer_call_work_without_polars()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_a_key_that_is_not_bytes_is_refused">test_a_key_that_is_not_bytes_is_refused()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_a_key_buffer_gives_the_hmac_of_its_bytes">test_a_key_buffer_gives_the_hmac_of_its_bytes()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#test_expressions.test_one_buffer_is_not_a_batch">test_one_buffer_is_not_a_batch()</a>
   </li>
 </ul>
 

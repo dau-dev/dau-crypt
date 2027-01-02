@@ -1,0 +1,42 @@
+dau_crypt.direct
+================
+
+.. py:module:: dau_crypt.direct
+
+.. autoapi-nested-parse::
+
+   The digests of :mod:`dau_crypt.expressions`, called on a Series or a
+   sequence of byte buffers directly, with no frame or query.
+
+   :func:`digests` runs the same compiled code as the expression it names, on
+   the host, with no card and no other dau package, and gives the same bytes in
+   the same order. ``import dau_crypt`` works without the compiled library and
+   without polars. Calling :func:`digests` needs the library, and polars only for
+   a Series.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_crypt.direct.digests
+
+
+Module Contents
+---------------
+
+.. py:function:: digests(values: polars.Series, algorithm: str, key: bytes | bytearray | memoryview | None = None) -> polars.Series
+                 digests(values: collections.abc.Sequence[bytes | bytearray | None], algorithm: str, key: bytes | bytearray | memoryview | None = None) -> list[bytes | None]
+
+   The ``algorithm`` digest of each value, as the expression of that name
+   computes it; ``key`` is the key of ``hmac_sha256`` and of no other, as
+   ``bytes``, ``bytearray`` or ``memoryview``.
+
+   A Series (Binary, Int64 or UInt64) gives a Binary Series with its name
+   and nulls. A sequence of ``bytes`` or ``bytearray`` values gives a list of
+   32-byte ``bytes``, with ``None`` for ``None``. One ``bytes``,
+   ``bytearray`` or ``memoryview`` is not a batch and raises ``TypeError``.
+
+

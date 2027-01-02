@@ -123,6 +123,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="../../../autoapi/dau_crypt/direct/index.html">
+      <span class="fd-link-text">dau_crypt.direct</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="../../../autoapi/dau_crypt/expressions/index.html">
       <span class="fd-link-text">dau_crypt.expressions</span>
     </a>
@@ -281,6 +286,9 @@
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#host-expressions">Host expressions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#direct-calls">Direct calls</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#dice-matching">Dice matching</a>
@@ -848,7 +856,8 @@ is an error that gives the dtype. The result is a Binary column of the full
 keyword arguments, so it is in any serialized plan.</p>
 <p>The compiled library is built into the package directory, as
 <code class="docutils literal notranslate"><span class="pre">dau_crypt.abi3.so</span></code> on Linux and macOS and <code class="docutils literal notranslate"><span class="pre">dau_crypt.pyd</span></code> on Windows.
-<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">dau_crypt</span></code>, the config group and the goldens work without it. Calling
+<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">dau_crypt</span></code>, the config group and the goldens work without it, and
+without polars: polars is imported only when an expression is built. Calling
 one of the host functions without it raises an <code class="docutils literal notranslate"><span class="pre">ImportError</span></code> saying that the
 native library is not built.</p>
 <p>Host time per row, for 6,000,000 random 32-byte Binary values with polars
@@ -882,6 +891,47 @@ its 18 threads.</p>
 </tr>
 </tbody>
 </table>
+</section>
+<section id="direct-calls">
+<h2>Direct calls<a class="headerlink" href="#direct-calls" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">dau_crypt.digests(values,</span> <span class="pre">algorithm,</span> <span class="pre">key=None)</span></code> computes the same digests
+without a frame or a query. <code class="docutils literal notranslate"><span class="pre">algorithm</span></code> is <code class="docutils literal notranslate"><span class="pre">&quot;sha256&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;hmac_sha256&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;keccak256&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;sha3_256&quot;</span></code>, and <code class="docutils literal notranslate"><span class="pre">key</span></code> is the HMAC key, given for
+<code class="docutils literal notranslate"><span class="pre">hmac_sha256</span></code> only, as <code class="docutils literal notranslate"><span class="pre">bytes</span></code>, <code class="docutils literal notranslate"><span class="pre">bytearray</span></code> or <code class="docutils literal notranslate"><span class="pre">memoryview</span></code>; any other key
+type, such as an integer or a string, raises a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>. It calls the same compiled functions as the expression of
+that name, so each value gets the same bytes, in the same order.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">dau_crypt</span>
+
+<span class="n">dau_crypt</span><span class="o">.</span><span class="n">digests</span><span class="p">([</span><span class="sa">b</span><span class="s2">"abc"</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">bytearray</span><span class="p">(</span><span class="sa">b</span><span class="s2">""</span><span class="p">)],</span> <span class="s2">"sha256"</span><span class="p">)</span>  <span class="c1"># [32 bytes, None, 32 bytes]</span>
+<span class="n">dau_crypt</span><span class="o">.</span><span class="n">digests</span><span class="p">(</span><span class="n">pl</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="s2">"customer_id"</span><span class="p">,</span> <span class="p">[</span><span class="mi">17</span><span class="p">,</span> <span class="mi">42</span><span class="p">,</span> <span class="kc">None</span><span class="p">]),</span> <span class="s2">"hmac_sha256"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"secret key"</span><span class="p">)</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">values</span></code></p></th>
+<th class="head"><p>Result</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bytes</span></code>, <code class="docutils literal notranslate"><span class="pre">bytearray</span></code> or None values</p></td>
+<td><p>A list of 32-byte <code class="docutils literal notranslate"><span class="pre">bytes</span></code>, with None for None</p></td>
+</tr>
+<tr class="row-odd"><td><p>A Binary, Int64 or UInt64 <code class="docutils literal notranslate"><span class="pre">polars.Series</span></code></p></td>
+<td><p>A Binary Series with the same name, nulls kept</p></td>
+</tr>
+</tbody>
+</table>
+<p>A Series value is hashed as the expression hashes it. One <code class="docutils literal notranslate"><span class="pre">bytes</span></code>,
+<code class="docutils literal notranslate"><span class="pre">bytearray</span></code> or <code class="docutils literal notranslate"><span class="pre">memoryview</span></code> on its own, even an empty one, is not a batch and
+raises a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>: put it in a list. Another value type, an unknown
+algorithm, a missing HMAC key or a key for another digest raises a
+<code class="docutils literal notranslate"><span class="pre">TypeError</span></code> or <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. A direct call runs on one thread and holds the
+GIL.</p>
+<p>Direct calls run only on the CPU. A card computes <code class="docutils literal notranslate"><span class="pre">sha256</span></code> and <code class="docutils literal notranslate"><span class="pre">hmac_sha256</span></code>
+only when a query compiler lowers those expressions onto the tiles above, and
+no direct call goes through a compiler.</p>
 </section>
 <section id="dice-matching">
 <h2>Dice matching<a class="headerlink" href="#dice-matching" title="Link to this heading">¶</a></h2>
@@ -996,6 +1046,9 @@ prepares the library again, which adds the most to a short frame.</p>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#host-expressions">Host expressions</a>
+  </li>
+  <li class="fd-toc-item" data-depth="1">
+    <a href="#direct-calls">Direct calls</a>
   </li>
   <li class="fd-toc-item" data-depth="1">
     <a href="#dice-matching">Dice matching</a>

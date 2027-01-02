@@ -255,7 +255,8 @@ keyword arguments, so it is in any serialized plan.
 
 The compiled library is built into the package directory, as
 `dau_crypt.abi3.so` on Linux and macOS and `dau_crypt.pyd` on Windows.
-`import dau_crypt`, the config group and the goldens work without it. Calling
+`import dau_crypt`, the config group and the goldens work without it, and
+without polars: polars is imported only when an expression is built. Calling
 one of the host functions without it raises an `ImportError` saying that the
 native library is not built.
 
@@ -271,6 +272,40 @@ its 18 threads.
 | `hmac_sha256` | 36.0                        | 2.9                       |
 | `keccak256`   | 121.1                       | 8.6                       |
 | `sha3_256`    | 121.2                       | 8.1                       |
+
+## Direct calls
+
+`dau_crypt.digests(values, algorithm, key=None)` computes the same digests
+without a frame or a query. `algorithm` is `"sha256"`, `"hmac_sha256"`,
+`"keccak256"` or `"sha3_256"`, and `key` is the HMAC key, given for
+`hmac_sha256` only, as `bytes`, `bytearray` or `memoryview`; any other key
+type, such as an integer or a string, raises a `TypeError`. It calls the same compiled functions as the expression of
+that name, so each value gets the same bytes, in the same order.
+
+```python
+import polars as pl
+
+import dau_crypt
+
+dau_crypt.digests([b"abc", None, bytearray(b"")], "sha256")  # [32 bytes, None, 32 bytes]
+dau_crypt.digests(pl.Series("customer_id", [17, 42, None]), "hmac_sha256", b"secret key")
+```
+
+| `values`                                  | Result                                         |
+| ----------------------------------------- | ---------------------------------------------- |
+| `bytes`, `bytearray` or None values       | A list of 32-byte `bytes`, with None for None  |
+| A Binary, Int64 or UInt64 `polars.Series` | A Binary Series with the same name, nulls kept |
+
+A Series value is hashed as the expression hashes it. One `bytes`,
+`bytearray` or `memoryview` on its own, even an empty one, is not a batch and
+raises a `TypeError`: put it in a list. Another value type, an unknown
+algorithm, a missing HMAC key or a key for another digest raises a
+`TypeError` or `ValueError`. A direct call runs on one thread and holds the
+GIL.
+
+Direct calls run only on the CPU. A card computes `sha256` and `hmac_sha256`
+only when a query compiler lowers those expressions onto the tiles above, and
+no direct call goes through a compiler.
 
 ## Dice matching
 

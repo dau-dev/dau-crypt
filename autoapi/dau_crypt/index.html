@@ -123,6 +123,11 @@
     </a>
   </li>
   <li class="fd-tree-item">
+    <a class="fd-link" href="direct/index.html">
+      <span class="fd-link-text">dau_crypt.direct</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
     <a class="fd-link" href="expressions/index.html">
       <span class="fd-link-text">dau_crypt.expressions</span>
     </a>
@@ -268,6 +273,9 @@
     <a href="#dau_crypt.__version__">__version__</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_crypt.digests">digests()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
     <a href="#dau_crypt.hmac_sha256">hmac_sha256()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
@@ -305,6 +313,7 @@
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="config/index.html">dau_crypt.config</a></li>
+<li class="toctree-l1"><a class="reference internal" href="direct/index.html">dau_crypt.direct</a></li>
 <li class="toctree-l1"><a class="reference internal" href="expressions/index.html">dau_crypt.expressions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="golden/index.html">dau_crypt.golden</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hdl/index.html">dau_crypt.hdl</a></li>
@@ -326,19 +335,22 @@
 <h2>Functions<a class="headerlink" href="#functions" title="Link to this heading">¶</a></h2>
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_crypt.hmac_sha256" title="dau_crypt.hmac_sha256"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hmac_sha256</span></code></a>(expr, key) → polars.Expr</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_crypt.digests" title="dau_crypt.digests"><code class="xref py py-obj docutils literal notranslate"><span class="pre">digests</span></code></a>(…)</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">algorithm</span></code> digest of each value, as the expression of that name</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_crypt.hmac_sha256" title="dau_crypt.hmac_sha256"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hmac_sha256</span></code></a>(expr, key) → polars.Expr</p></td>
 <td><p>The HMAC-SHA256 (RFC 2104) under <code class="docutils literal notranslate"><span class="pre">key</span></code> of each value of <code class="docutils literal notranslate"><span class="pre">expr</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_crypt.keccak256" title="dau_crypt.keccak256"><code class="xref py py-obj docutils literal notranslate"><span class="pre">keccak256</span></code></a>(expr) → polars.Expr</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_crypt.keccak256" title="dau_crypt.keccak256"><code class="xref py py-obj docutils literal notranslate"><span class="pre">keccak256</span></code></a>(expr) → polars.Expr</p></td>
 <td><p>The Keccak-256 digest of each value of <code class="docutils literal notranslate"><span class="pre">expr</span></code>, with the original</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_crypt.sha3_256" title="dau_crypt.sha3_256"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sha3_256</span></code></a>(expr) → polars.Expr</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_crypt.sha3_256" title="dau_crypt.sha3_256"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sha3_256</span></code></a>(expr) → polars.Expr</p></td>
 <td><p>The SHA3-256 (FIPS 202) digest of each value of <code class="docutils literal notranslate"><span class="pre">expr</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#dau_crypt.sha256" title="dau_crypt.sha256"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sha256</span></code></a>(expr) → polars.Expr</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_crypt.sha256" title="dau_crypt.sha256"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sha256</span></code></a>(expr) → polars.Expr</p></td>
 <td><p>The SHA-256 digest of each value of <code class="docutils literal notranslate"><span class="pre">expr</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#dau_crypt.dice_matches" title="dau_crypt.dice_matches"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dice_matches</span></code></a>(expr, library, threshold) → polars.Expr</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#dau_crypt.dice_matches" title="dau_crypt.dice_matches"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dice_matches</span></code></a>(expr, library, threshold) → polars.Expr</p></td>
 <td><p>For each filter of <code class="docutils literal notranslate"><span class="pre">expr</span></code>, the rows of <code class="docutils literal notranslate"><span class="pre">library</span></code> whose Dice</p></td>
 </tr>
 </tbody>
@@ -350,6 +362,20 @@
 <dt class="sig sig-object py" id="dau_crypt.__version__">
 <span class="sig-prename descclassname"><span class="pre">dau_crypt.</span></span><span class="sig-name descname"><span class="pre">__version__</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'0.0.1'</span></em><a class="headerlink" href="#dau_crypt.__version__" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_crypt.digests">
+<span class="sig-prename descclassname"><span class="pre">dau_crypt.</span></span><span class="sig-name descname"><span class="pre">digests</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">polars.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">algorithm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">bytearray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">memoryview</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.Series</span></span></span><a class="reference internal" href="../../_modules/dau_crypt/direct.html#digests"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_crypt.digests" title="Link to this definition">¶</a></dt>
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">dau_crypt.</span></span><span class="sig-name descname"><span class="pre">digests</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">collections.abc.Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">bytes</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">bytearray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">algorithm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">bytearray</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">memoryview</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">bytes</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></span></dt>
+<dd><p>The <code class="docutils literal notranslate"><span class="pre">algorithm</span></code> digest of each value, as the expression of that name
+computes it; <code class="docutils literal notranslate"><span class="pre">key</span></code> is the key of <code class="docutils literal notranslate"><span class="pre">hmac_sha256</span></code> and of no other, as
+<code class="docutils literal notranslate"><span class="pre">bytes</span></code>, <code class="docutils literal notranslate"><span class="pre">bytearray</span></code> or <code class="docutils literal notranslate"><span class="pre">memoryview</span></code>.</p>
+<p>A Series (Binary, Int64 or UInt64) gives a Binary Series with its name
+and nulls. A sequence of <code class="docutils literal notranslate"><span class="pre">bytes</span></code> or <code class="docutils literal notranslate"><span class="pre">bytearray</span></code> values gives a list of
+32-byte <code class="docutils literal notranslate"><span class="pre">bytes</span></code>, with <code class="docutils literal notranslate"><span class="pre">None</span></code> for <code class="docutils literal notranslate"><span class="pre">None</span></code>. One <code class="docutils literal notranslate"><span class="pre">bytes</span></code>,
+<code class="docutils literal notranslate"><span class="pre">bytearray</span></code> or <code class="docutils literal notranslate"><span class="pre">memoryview</span></code> is not a batch and raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="dau_crypt.hmac_sha256">
@@ -441,6 +467,9 @@ such as 0.75 (3/4) or 0.8 (4/5). Any other threshold raises
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_crypt.__version__">__version__</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_crypt.digests">digests()</a>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_crypt.hmac_sha256">hmac_sha256()</a>

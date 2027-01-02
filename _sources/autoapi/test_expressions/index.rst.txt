@@ -12,6 +12,9 @@ Attributes
    test_expressions.KEYS
    test_expressions.IDS
    test_expressions.CASES
+   test_expressions.DIRECT
+   test_expressions.PAIRED
+   test_expressions.PAIRED_IDS
 
 
 Functions
@@ -31,6 +34,16 @@ Functions
    test_expressions._plugins
    test_expressions.test_the_plan_names_the_function_and_the_key
    test_expressions.test_calling_without_the_library_says_it_is_not_built
+   test_expressions._buffers
+   test_expressions.test_buffers_give_the_bytes_of_the_golden_and_the_expression_in_order
+   test_expressions.test_a_series_gives_what_the_expression_gives
+   test_expressions.test_no_values_give_no_digests
+   test_expressions.test_a_direct_call_refuses_what_the_expressions_do_not_take
+   test_expressions.test_a_direct_call_without_the_library_says_it_is_not_built
+   test_expressions.test_the_config_and_a_buffer_call_work_without_polars
+   test_expressions.test_a_key_that_is_not_bytes_is_refused
+   test_expressions.test_a_key_buffer_gives_the_hmac_of_its_bytes
+   test_expressions.test_one_buffer_is_not_a_batch
 
 
 Module Contents
@@ -53,6 +66,12 @@ Module Contents
 .. py:function:: _values(seed: int, rows: int = 400) -> list[bytes | None]
 
 .. py:data:: CASES
+
+.. py:data:: DIRECT
+
+.. py:data:: PAIRED
+
+.. py:data:: PAIRED_IDS
 
 .. py:function:: test_the_sponge_matches_hashlib_through_sha3_256() -> None
 
@@ -77,4 +96,35 @@ Module Contents
 
 
 .. py:function:: test_calling_without_the_library_says_it_is_not_built(monkeypatch, tmp_path) -> None
+
+.. py:function:: _buffers(seed: int) -> list[bytes | bytearray | None]
+
+   Values around every block boundary of both hashes, longer ones, and
+   nulls, in a shuffled order, some of them as bytearray.
+
+
+.. py:function:: test_buffers_give_the_bytes_of_the_golden_and_the_expression_in_order(function, algorithm, key, golden) -> None
+
+.. py:function:: test_a_series_gives_what_the_expression_gives(function, algorithm, key, golden, dtype) -> None
+
+.. py:function:: test_no_values_give_no_digests(algorithm: str) -> None
+
+.. py:function:: test_a_direct_call_refuses_what_the_expressions_do_not_take() -> None
+
+.. py:function:: test_a_direct_call_without_the_library_says_it_is_not_built(monkeypatch, tmp_path) -> None
+
+.. py:function:: test_the_config_and_a_buffer_call_work_without_polars() -> None
+
+   Hydra's discovery imports ``dau_crypt.config``, which imports the
+   package; neither it nor a digest of buffers needs polars.
+
+
+.. py:function:: test_a_key_that_is_not_bytes_is_refused(key) -> None
+
+   ``bytes(3)`` is three zero bytes, so an integer key would hash silently.
+
+
+.. py:function:: test_a_key_buffer_gives_the_hmac_of_its_bytes(key) -> None
+
+.. py:function:: test_one_buffer_is_not_a_batch(values) -> None
 
