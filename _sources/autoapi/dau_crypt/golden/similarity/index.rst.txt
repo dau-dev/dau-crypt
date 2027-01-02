@@ -1,0 +1,35 @@
+dau_crypt.golden.similarity
+===========================
+
+.. py:module:: dau_crypt.golden.similarity
+
+.. autoapi-nested-parse::
+
+   The golden for Dice matching of 1,024-bit Bloom filters.
+
+   A filter is 128 bytes. With ``c`` the number of bits set in both filters,
+   ``pa`` and ``pb`` the number set in each, and the threshold
+   ``numerator / denominator``, a pair matches when
+   ``2 * denominator * c >= numerator * (pa + pb)``. Two all-zero filters match.
+   This is the rule :func:`dau_crypt.dice_matches` applies.
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   dau_crypt.golden.similarity.dice_matches
+
+
+Module Contents
+---------------
+
+.. py:function:: dice_matches(queries: collections.abc.Sequence[bytes], library: collections.abc.Sequence[bytes], numerator: int, denominator: int) -> list[list[int]]
+
+   For each of ``queries``, the indices of the filters in ``library``
+   whose Dice coefficient with it is at least ``numerator / denominator``,
+   ascending.
+
+

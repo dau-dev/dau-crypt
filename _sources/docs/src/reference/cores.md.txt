@@ -256,7 +256,7 @@ keyword arguments, so it is in any serialized plan.
 The compiled library is built into the package directory, as
 `dau_crypt.abi3.so` on Linux and macOS and `dau_crypt.pyd` on Windows.
 `import dau_crypt`, the config group and the goldens work without it. Calling
-one of the four functions without it raises an `ImportError` saying that the
+one of the host functions without it raises an `ImportError` saying that the
 native library is not built.
 
 Host time per row, for 6,000,000 random 32-byte Binary values with polars
@@ -271,3 +271,57 @@ its 18 threads.
 | `hmac_sha256` | 36.0                        | 2.9                       |
 | `keccak256`   | 121.1                       | 8.6                       |
 | `sha3_256`    | 121.2                       | 8.1                       |
+
+## Dice matching
+
+`dau_crypt.dice_matches(expr, library, threshold)` is the comparison step of
+privacy-preserving record linkage. Each record's identifiers are encoded into
+a 1,024-bit Bloom filter, stored as a 128-byte Binary value, and two records
+are a candidate match when the Dice coefficient of their filters is at least a
+threshold. For each filter of `expr`, the expression returns the row indices
+of the filters in `library` that match it, ascending, as a `List(UInt32)`
+column. It runs on the host, on all cores, with no card.
+
+```python
+import polars as pl
+
+import dau_crypt
+
+library = pl.Series([bytes(128), b"\x0f" * 128, b"\xff" * 128], dtype=pl.Binary)
+frame = pl.DataFrame({"filter": pl.Series([b"\x0f" * 128, b"\x07" * 128, None], dtype=pl.Binary)})
+matches = frame.select(dau_crypt.dice_matches("filter", library, 0.8))  # [[1], [1], None]
+pairs = (
+    frame.with_row_index("query")
+    .select("query", row=dau_crypt.dice_matches("filter", library, 0.8))
+    .explode("row")
+    .drop_nulls()
+)
+```
+
+With `c` the number of bits set in both filters, `pa` and `pb` the number set
+in each, and `threshold` equal to `P/D` in lowest terms, a pair matches when
+`2 * D * c >= P * (pa + pb)`. The rule uses integers only, so every
+implementation of it gives the same answer.
+`dau_crypt.golden.similarity:dice_matches` is its plain Python form. Two
+all-zero filters match.
+
+`threshold` is a `fractions.Fraction` `P/D` with `0 < P/D <= 1` and
+`D <= 127`, or a float equal to such a fraction: 0.75 is 3/4 and 0.8 is 4/5.
+Any other threshold raises a `ValueError`. `P` and `D` are the plugin's
+keyword arguments `numerator` and `denominator`. The library is its second
+input, a literal list of one row, so a serialized plan includes the library.
+
+`expr` and `library` are Binary, and every value is 128 bytes. A null filter
+gives a null. A value of another length, another dtype, or a null in
+`library` is an error when the query runs.
+
+The library is sorted by popcount and cut into tiles of 256 rows, and each
+tile is transposed into 1,024 bit planes. A query adds the planes of its set
+bits, rarest first, into bit-sliced carry-save counters, one for each row of
+the tile, and compares all 256 counters with the threshold in one bit-sliced
+step. It leaves a tile as soon as no row can meet the threshold with the bits
+it has left to add. On x86-64 the inner loop uses AVX2 when the CPU has it
+and 128-bit vectors when it does not. On arm64 it uses NEON. The work runs on
+a thread pool that `POLARS_MAX_THREADS` sizes the same way as polars' own.
+The streaming engine calls the expression once for each morsel, and each call
+prepares the library again, which adds the most to a short frame.

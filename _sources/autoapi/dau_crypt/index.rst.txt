@@ -14,6 +14,7 @@ Submodules
    /autoapi/dau_crypt/expressions/index
    /autoapi/dau_crypt/golden/index
    /autoapi/dau_crypt/hdl/index
+   /autoapi/dau_crypt/similarity/index
 
 
 Attributes
@@ -33,6 +34,7 @@ Functions
    dau_crypt.keccak256
    dau_crypt.sha3_256
    dau_crypt.sha256
+   dau_crypt.dice_matches
 
 
 Package Contents
@@ -61,5 +63,21 @@ Package Contents
 .. py:function:: sha256(expr: polars.Expr | str) -> polars.Expr
 
    The SHA-256 digest of each value of ``expr``.
+
+
+.. py:function:: dice_matches(expr: polars.Expr | str, library: polars.Series, threshold: float | fractions.Fraction) -> polars.Expr
+
+   For each filter of ``expr``, the rows of ``library`` whose Dice
+   coefficient with it is at least ``threshold``.
+
+   ``expr`` and ``library`` are Binary, and each value is a 128-byte filter.
+   The result is a ``List(UInt32)`` column of row indices into ``library``,
+   ascending. A null filter gives a null. A value of another length, another
+   dtype, or a null in ``library`` is an error when the query runs.
+
+   ``threshold`` is a :class:`~fractions.Fraction` ``P/D`` with
+   ``0 < P/D <= 1`` and ``D <= 127``, or a float equal to such a fraction,
+   such as 0.75 (3/4) or 0.8 (4/5). Any other threshold raises
+   :class:`ValueError`.
 
 

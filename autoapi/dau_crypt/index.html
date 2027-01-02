@@ -152,12 +152,22 @@
       <span class="fd-link-text">dau_crypt.golden.sha256</span>
     </a>
   </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="golden/similarity/index.html">
+      <span class="fd-link-text">dau_crypt.golden.similarity</span>
+    </a>
+  </li>
 </ul>
     </details>
   </li>
   <li class="fd-tree-item">
     <a class="fd-link" href="hdl/index.html">
       <span class="fd-link-text">dau_crypt.hdl</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="similarity/index.html">
+      <span class="fd-link-text">dau_crypt.similarity</span>
     </a>
   </li>
 </ul>
@@ -191,6 +201,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="../test_registry/index.html">
       <span class="fd-link-text">test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="../test_similarity/index.html">
+      <span class="fd-link-text">test_similarity</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -264,6 +279,9 @@
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_crypt.sha256">sha256()</a>
   </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_crypt.dice_matches">dice_matches()</a>
+  </li>
 </ul>
 </div>
   </div>
@@ -290,6 +308,7 @@
 <li class="toctree-l1"><a class="reference internal" href="expressions/index.html">dau_crypt.expressions</a></li>
 <li class="toctree-l1"><a class="reference internal" href="golden/index.html">dau_crypt.golden</a></li>
 <li class="toctree-l1"><a class="reference internal" href="hdl/index.html">dau_crypt.hdl</a></li>
+<li class="toctree-l1"><a class="reference internal" href="similarity/index.html">dau_crypt.similarity</a></li>
 </ul>
 </div>
 </section>
@@ -318,6 +337,9 @@
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#dau_crypt.sha256" title="dau_crypt.sha256"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sha256</span></code></a>(expr) → polars.Expr</p></td>
 <td><p>The SHA-256 digest of each value of <code class="docutils literal notranslate"><span class="pre">expr</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#dau_crypt.dice_matches" title="dau_crypt.dice_matches"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dice_matches</span></code></a>(expr, library, threshold) → polars.Expr</p></td>
+<td><p>For each filter of <code class="docutils literal notranslate"><span class="pre">expr</span></code>, the rows of <code class="docutils literal notranslate"><span class="pre">library</span></code> whose Dice</p></td>
 </tr>
 </tbody>
 </table>
@@ -352,6 +374,21 @@ Keccak padding that Ethereum uses.</p>
 <dt class="sig sig-object py" id="dau_crypt.sha256">
 <span class="sig-prename descclassname"><span class="pre">dau_crypt.</span></span><span class="sig-name descname"><span class="pre">sha256</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">polars.Expr</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.Expr</span></span></span><a class="reference internal" href="../../_modules/dau_crypt/expressions.html#sha256"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_crypt.sha256" title="Link to this definition">¶</a></dt>
 <dd><p>The SHA-256 digest of each value of <code class="docutils literal notranslate"><span class="pre">expr</span></code>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="dau_crypt.dice_matches">
+<span class="sig-prename descclassname"><span class="pre">dau_crypt.</span></span><span class="sig-name descname"><span class="pre">dice_matches</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">expr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">polars.Expr</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">library</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">polars.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">fractions.Fraction</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">polars.Expr</span></span></span><a class="reference internal" href="../../_modules/dau_crypt/similarity.html#dice_matches"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#dau_crypt.dice_matches" title="Link to this definition">¶</a></dt>
+<dd><p>For each filter of <code class="docutils literal notranslate"><span class="pre">expr</span></code>, the rows of <code class="docutils literal notranslate"><span class="pre">library</span></code> whose Dice
+coefficient with it is at least <code class="docutils literal notranslate"><span class="pre">threshold</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">expr</span></code> and <code class="docutils literal notranslate"><span class="pre">library</span></code> are Binary, and each value is a 128-byte filter.
+The result is a <code class="docutils literal notranslate"><span class="pre">List(UInt32)</span></code> column of row indices into <code class="docutils literal notranslate"><span class="pre">library</span></code>,
+ascending. A null filter gives a null. A value of another length, another
+dtype, or a null in <code class="docutils literal notranslate"><span class="pre">library</span></code> is an error when the query runs.</p>
+<p><code class="docutils literal notranslate"><span class="pre">threshold</span></code> is a <code class="xref py py-class docutils literal notranslate"><span class="pre">Fraction</span></code> <code class="docutils literal notranslate"><span class="pre">P/D</span></code> with
+<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;</span> <span class="pre">P/D</span> <span class="pre">&lt;=</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">D</span> <span class="pre">&lt;=</span> <span class="pre">127</span></code>, or a float equal to such a fraction,
+such as 0.75 (3/4) or 0.8 (4/5). Any other threshold raises
+<code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 </dd></dl>
 
 </section>
@@ -416,6 +453,9 @@ Keccak padding that Ethereum uses.</p>
   </li>
   <li class="fd-toc-item" data-depth="2">
     <a href="#dau_crypt.sha256">sha256()</a>
+  </li>
+  <li class="fd-toc-item" data-depth="2">
+    <a href="#dau_crypt.dice_matches">dice_matches()</a>
   </li>
 </ul>
 

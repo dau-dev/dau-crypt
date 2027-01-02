@@ -151,12 +151,22 @@
       <span class="fd-link-text">dau_crypt.golden.sha256</span>
     </a>
   </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_crypt/golden/similarity/index.html">
+      <span class="fd-link-text">dau_crypt.golden.similarity</span>
+    </a>
+  </li>
 </ul>
     </details>
   </li>
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/dau_crypt/hdl/index.html">
       <span class="fd-link-text">dau_crypt.hdl</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/dau_crypt/similarity/index.html">
+      <span class="fd-link-text">dau_crypt.similarity</span>
     </a>
   </li>
 </ul>
@@ -190,6 +200,11 @@
   <li class="fd-tree-item">
     <a class="fd-link" href="autoapi/test_registry/index.html">
       <span class="fd-link-text">test_registry</span>
+    </a>
+  </li>
+  <li class="fd-tree-item">
+    <a class="fd-link" href="autoapi/test_similarity/index.html">
+      <span class="fd-link-text">test_similarity</span>
     </a>
   </li>
   <li class="fd-tree-item">
@@ -272,6 +287,7 @@
 <li><p>The <code class="docutils literal notranslate"><span class="pre">sha256-digest</span></code> tile puts the <code class="docutils literal notranslate"><span class="pre">sha256</span></code> core behind <code class="docutils literal notranslate"><span class="pre">dau_crypt.sha256</span></code> over a column of 64-bit integers or of Binary values of one length, a multiple of 8 bytes up to 48: the column’s value is the core’s whole input record and the digest is the record it returns, so a query compiler maps the column to its digests with no field select.</p></li>
 <li><p>The <code class="docutils literal notranslate"><span class="pre">hmac-sha256-digest</span></code> tile puts the <code class="docutils literal notranslate"><span class="pre">hmac-sha256</span></code> core behind <code class="docutils literal notranslate"><span class="pre">dau_crypt.hmac_sha256</span></code> over the same columns. The key is an argument of the expression: the tile names the function that turns it into the core’s two midstates, which the host sets for the job, so one built design serves any key.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">dau_crypt.sha256</span></code>, <code class="docutils literal notranslate"><span class="pre">dau_crypt.hmac_sha256</span></code>, <code class="docutils literal notranslate"><span class="pre">dau_crypt.keccak256</span></code> and <code class="docutils literal notranslate"><span class="pre">dau_crypt.sha3_256</span></code> compute the same digests on the host, as native polars expressions over a Binary column of any length or a 64-bit integer column. Each returns the full 32-byte digest. Polars has no digest expressions of its own.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dau_crypt.dice_matches(expr,</span> <span class="pre">library,</span> <span class="pre">threshold)</span></code> is the comparison step of privacy-preserving record linkage, on the host. For each 128-byte Bloom filter of a Binary column, it returns the ascending row indices of the filters in <code class="docutils literal notranslate"><span class="pre">library</span></code> whose Dice coefficient with it is at least <code class="docutils literal notranslate"><span class="pre">threshold</span></code>, as a <code class="docutils literal notranslate"><span class="pre">List(UInt32)</span></code> column. It compares with integers only, so it gives the same answer as its golden, <code class="docutils literal notranslate"><span class="pre">dau_crypt.golden.similarity</span></code>. It runs on all cores.</p></li>
 </ul>
 </section>
 <section id="documentation">
@@ -283,7 +299,8 @@
 <a class="reference internal" href="docs/src/how-to/develop.html"><span class="std std-doc">Develop and contribute</span></a>.</p></li>
 <li><p><strong>Reference</strong>: <a class="reference internal" href="docs/src/reference/cores.html"><span class="std std-doc">Cores and host expressions</span></a>:
 the cores and the tile the group declares, with their parameters and config
-ports, and the polars expressions that compute the same bytes on the host.</p></li>
+ports, the polars expressions that compute the same bytes on the host, and
+Dice matching of Bloom filters.</p></li>
 </ul>
 </section>
 <section id="installation">

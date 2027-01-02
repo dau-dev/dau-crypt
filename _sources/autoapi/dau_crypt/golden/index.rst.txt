@@ -18,5 +18,6 @@ Submodules
    /autoapi/dau_crypt/golden/hmac_sha256/index
    /autoapi/dau_crypt/golden/keccak/index
    /autoapi/dau_crypt/golden/sha256/index
+   /autoapi/dau_crypt/golden/similarity/index
 
 

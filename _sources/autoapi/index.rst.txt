@@ -14,6 +14,7 @@ This page contains auto-generated API reference documentation [#f1]_.
    /autoapi/dau_sha256_tb/index
    /autoapi/dau_keccak_tb/index
    /autoapi/test_registry/index
+   /autoapi/test_similarity/index
    /autoapi/test_hmac_sha256/index
    /autoapi/test_expressions/index
    /autoapi/dau_hmac_sha256_tb/index

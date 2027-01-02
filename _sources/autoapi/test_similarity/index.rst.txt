@@ -1,0 +1,86 @@
+test_similarity
+===============
+
+.. py:module:: test_similarity
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   test_similarity.ENGINES
+   test_similarity.THRESHOLDS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   test_similarity._filter
+   test_similarity._near
+   test_similarity._data
+   test_similarity._expected
+   test_similarity.test_the_matches_are_the_golden
+   test_similarity.test_select_with_columns_and_filter
+   test_similarity.test_a_column_longer_than_the_library_in_many_morsels
+   test_similarity.test_the_result_explodes_to_query_library_pairs
+   test_similarity.test_two_all_zero_filters_match
+   test_similarity.test_an_empty_column_or_library
+   test_similarity.test_a_null_in_the_library_is_refused
+   test_similarity.test_a_filter_of_another_length_is_refused
+   test_similarity.test_another_dtype_is_refused
+   test_similarity.test_a_bad_threshold_is_rejected
+   test_similarity._plugin
+   test_similarity.test_a_threshold_is_passed_as_its_fraction
+   test_similarity.test_the_plugin_rejects_a_ratio_outside_the_rule
+
+
+Module Contents
+---------------
+
+.. py:data:: ENGINES
+   :value: ['in-memory', 'streaming']
+
+
+.. py:data:: THRESHOLDS
+
+.. py:function:: _filter(bits: int) -> bytes
+
+.. py:function:: _near(rng: random.Random, value: bytes, flips: int) -> bytes
+
+.. py:function:: _data(seed: int = 0) -> tuple[list[bytes | None], list[bytes]]
+
+   A library of 600 filters at about 25% density, which is two tiles of
+   256 and a tail, and queries of which some are near library rows.
+
+
+.. py:function:: _expected(queries: list[bytes | None], library: list[bytes], numerator: int, denominator: int) -> list[list[int] | None]
+
+.. py:function:: test_the_matches_are_the_golden(engine, threshold, numerator, denominator) -> None
+
+.. py:function:: test_select_with_columns_and_filter(engine) -> None
+
+.. py:function:: test_a_column_longer_than_the_library_in_many_morsels(engine) -> None
+
+.. py:function:: test_the_result_explodes_to_query_library_pairs() -> None
+
+.. py:function:: test_two_all_zero_filters_match() -> None
+
+.. py:function:: test_an_empty_column_or_library() -> None
+
+.. py:function:: test_a_null_in_the_library_is_refused() -> None
+
+.. py:function:: test_a_filter_of_another_length_is_refused(length: int) -> None
+
+.. py:function:: test_another_dtype_is_refused() -> None
+
+.. py:function:: test_a_bad_threshold_is_rejected(threshold) -> None
+
+.. py:function:: _plugin(lazy: polars.LazyFrame) -> dict
+
+.. py:function:: test_a_threshold_is_passed_as_its_fraction(threshold, numerator, denominator) -> None
+
+.. py:function:: test_the_plugin_rejects_a_ratio_outside_the_rule(numerator: int, denominator: int) -> None
+
