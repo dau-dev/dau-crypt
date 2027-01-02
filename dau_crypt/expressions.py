@@ -13,16 +13,17 @@ value as its eight little-endian bytes, the stream word the cores read. Any
 other dtype is an error. The result is a Binary column of the full 32-byte
 digest, and a null stays null.
 
-``import dau_crypt`` works without the compiled library. Only calling one of
-these functions needs it.
+``import dau_crypt`` works without the compiled library and without polars.
+Only calling one of these functions needs them.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-import polars as pl
-from polars.plugins import register_plugin_function
+if TYPE_CHECKING:
+    import polars as pl
 
 __all__ = ("hmac_sha256", "keccak256", "sha3_256", "sha256")
 
@@ -38,6 +39,8 @@ def _library() -> Path:
 
 
 def _digest(function: str, expr: pl.Expr | str, **kwargs: bytes) -> pl.Expr:
+    from polars.plugins import register_plugin_function
+
     return register_plugin_function(plugin_path=_library(), function_name=function, args=expr, kwargs=kwargs or None, is_elementwise=True)
 
 

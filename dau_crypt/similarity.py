@@ -17,11 +17,12 @@ from __future__ import annotations
 
 import math
 from fractions import Fraction
-
-import polars as pl
-from polars.plugins import register_plugin_function
+from typing import TYPE_CHECKING
 
 from dau_crypt.expressions import _library
+
+if TYPE_CHECKING:
+    import polars as pl
 
 __all__ = ("dice_matches",)
 
@@ -56,6 +57,9 @@ def dice_matches(expr: pl.Expr | str, library: pl.Series, threshold: float | Fra
     such as 0.75 (3/4) or 0.8 (4/5). Any other threshold raises
     :class:`ValueError`.
     """
+    import polars as pl
+    from polars.plugins import register_plugin_function
+
     ratio = _ratio(threshold)
     return register_plugin_function(
         plugin_path=_library(),
