@@ -1,8 +1,14 @@
 use ::dau_crypt::dice::Filter;
 use ::dau_crypt::HmacSha256;
 use polars::prelude::*;
+use pyo3::exceptions::PyValueError;
+use pyo3::prelude::*;
+use pyo3::pybacked::PyBackedBytes;
+use pyo3::types::PyBytes;
 use pyo3_polars::derive::polars_expr;
+use pyo3_polars::error::PyPolarsErr;
 use pyo3_polars::export::polars_core::runtime::THREAD_POOL;
+use pyo3_polars::PySeries;
 use serde::Deserialize;
 
 /// The 32-byte `digest` of each value of the one input: a Binary value is
@@ -62,6 +68,68 @@ fn keccak256(inputs: &[Series]) -> PolarsResult<Series> {
 #[polars_expr(output_type = Binary)]
 fn sha3_256(inputs: &[Series]) -> PolarsResult<Series> {
     digest_column(inputs, "sha3_256", ::dau_crypt::sha3_256)
+}
+
+type DigestFn = Box<dyn Fn(&[u8]) -> [u8; 32]>;
+
+/// The digest function of the expression named `function`, under `key`
+/// for `hmac_sha256` only.
+fn digest_function(function: &str, key: Option<&[u8]>) -> PyResult<DigestFn> {
+    Ok(match (function, key) {
+        ("sha256", None) => Box::new(::dau_crypt::sha256),
+        ("keccak256", None) => Box::new(::dau_crypt::keccak256),
+        ("sha3_256", None) => Box::new(::dau_crypt::sha3_256),
+        ("hmac_sha256", Some(key)) => {
+            let mac = HmacSha256::new(key);
+            Box::new(move |data| mac.digest(data))
+        }
+        ("hmac_sha256", None) => {
+            return Err(PyValueError::new_err("dau_crypt.hmac_sha256 takes a key"))
+        }
+        ("sha256" | "keccak256" | "sha3_256", Some(_)) => {
+            return Err(PyValueError::new_err(format!(
+                "dau_crypt.{function} takes no key"
+            )))
+        }
+        _ => {
+            return Err(PyValueError::new_err(format!(
+                "dau_crypt has no digest {function:?}: it has sha256, hmac_sha256, keccak256 and sha3_256"
+            )))
+        }
+    })
+}
+
+/// What the expression named `function` gives a Series, computed on it
+/// directly.
+#[pyfunction]
+#[pyo3(signature = (function, values, key=None))]
+fn digest_series(function: &str, values: PySeries, key: Option<&[u8]>) -> PyResult<PySeries> {
+    let digest = digest_function(function, key)?;
+    let out = digest_column(&[values.0], function, digest).map_err(PyPolarsErr::from)?;
+    Ok(PySeries(out))
+}
+
+/// The digest `function` gives each buffer, in order, with None for None.
+#[pyfunction]
+#[pyo3(signature = (function, values, key=None))]
+fn digest_buffers<'py>(
+    py: Python<'py>,
+    function: &str,
+    values: Vec<Option<PyBackedBytes>>,
+    key: Option<&[u8]>,
+) -> PyResult<Vec<Option<Bound<'py, PyBytes>>>> {
+    let digest = digest_function(function, key)?;
+    Ok(values
+        .iter()
+        .map(|value| value.as_ref().map(|data| PyBytes::new(py, &digest(data))))
+        .collect())
+}
+
+#[pymodule]
+fn dau_crypt(m: &Bound<PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(digest_series, m)?)?;
+    m.add_function(wrap_pyfunction!(digest_buffers, m)?)?;
+    Ok(())
 }
 
 /// The filters of a Binary column, nulls left out, as 16 little-endian
