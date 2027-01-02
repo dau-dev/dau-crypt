@@ -218,3 +218,31 @@ assert dau_crypt.digests(values, "sha3_256") == [None if v is None else hashlib.
 assert sys.modules["polars"] is None
 """
     subprocess.run([sys.executable, "-c", script], check=True)
+
+
+@pytest.mark.parametrize("key", [3, 0, "secret key", [1, 2]], ids=["int", "zero", "str", "list"])
+def test_a_key_that_is_not_bytes_is_refused(key) -> None:
+    """``bytes(3)`` is three zero bytes, so an integer key would hash silently."""
+    with pytest.raises(TypeError, match="hmac_sha256 takes a key of bytes, bytearray or memoryview"):
+        dau_crypt.digests([b"a"], "hmac_sha256", key)
+
+
+@pytest.mark.parametrize("key", [b"secret key", bytearray(b"secret key"), memoryview(b"secret key")], ids=["bytes", "bytearray", "memoryview"])
+def test_a_key_buffer_gives_the_hmac_of_its_bytes(key) -> None:
+    values = [b"", b"abc", None]
+    expected = [None if value is None else hmac.new(b"secret key", value, hashlib.sha256).digest() for value in values]
+    assert dau_crypt.digests(values, "hmac_sha256", key) == expected
+    frame = pl.DataFrame({"id": pl.Series(values, dtype=pl.Binary)})
+    assert frame.select(dau_crypt.hmac_sha256("id", key)).to_series().to_list() == expected
+
+
+@pytest.mark.parametrize(
+    "values",
+    [b"abc", b"", bytearray(b"abc"), bytearray(), memoryview(b"abc")],
+    ids=["bytes", "empty-bytes", "bytearray", "empty-bytearray", "memoryview"],
+)
+def test_one_buffer_is_not_a_batch(values) -> None:
+    with pytest.raises(TypeError, match="takes a sequence of values, not one"):
+        dau_crypt.digests(values, "sha256")
+    # the same value in a list is a batch of one
+    assert dau_crypt.digests([bytes(values)], "sha256") == [hashlib.sha256(bytes(values)).digest()]

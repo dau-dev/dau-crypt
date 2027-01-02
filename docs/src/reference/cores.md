@@ -278,7 +278,8 @@ its 18 threads.
 `dau_crypt.digests(values, algorithm, key=None)` computes the same digests
 without a frame or a query. `algorithm` is `"sha256"`, `"hmac_sha256"`,
 `"keccak256"` or `"sha3_256"`, and `key` is the HMAC key, given for
-`hmac_sha256` only. It calls the same compiled functions as the expression of
+`hmac_sha256` only, as `bytes`, `bytearray` or `memoryview`; any other key
+type, such as an integer or a string, raises a `TypeError`. It calls the same compiled functions as the expression of
 that name, so each value gets the same bytes, in the same order.
 
 ```python
@@ -295,8 +296,10 @@ dau_crypt.digests(pl.Series("customer_id", [17, 42, None]), "hmac_sha256", b"sec
 | `bytes`, `bytearray` or None values       | A list of 32-byte `bytes`, with None for None  |
 | A Binary, Int64 or UInt64 `polars.Series` | A Binary Series with the same name, nulls kept |
 
-A Series value is hashed as the expression hashes it. Another value type, an
-unknown algorithm, a missing HMAC key or a key for another digest raises a
+A Series value is hashed as the expression hashes it. One `bytes`,
+`bytearray` or `memoryview` on its own, even an empty one, is not a batch and
+raises a `TypeError`: put it in a list. Another value type, an unknown
+algorithm, a missing HMAC key or a key for another digest raises a
 `TypeError` or `ValueError`. A direct call runs on one thread and holds the
 GIL.
 
