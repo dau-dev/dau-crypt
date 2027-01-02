@@ -40,11 +40,10 @@ def _library() -> Path:
 
 def _key(key: object) -> bytes:
     """An HMAC key as bytes, from a ``bytes``, ``bytearray`` or ``memoryview``.
-    Anything else is refused: ``bytes(3)`` would make a key of three zero
-    bytes. :func:`hmac_sha256` does not use it yet, because dau-core and
-    dau-polars build its tile shape with an integer in place of the key."""
+    Direct calls reject integers because ``bytes(3)`` makes three zero
+    bytes. The expression accepts integer samples for tile discovery."""
     if not isinstance(key, (bytes, bytearray, memoryview)):
-        raise TypeError(f"dau_crypt.hmac_sha256 takes a key of bytes, bytearray or memoryview, not {type(key).__name__}")
+        raise TypeError(f"dau_crypt.digests expects a key of bytes, bytearray or memoryview, not {type(key).__name__}")
     return bytes(key)
 
 

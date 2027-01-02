@@ -223,7 +223,7 @@ assert sys.modules["polars"] is None
 @pytest.mark.parametrize("key", [3, 0, "secret key", [1, 2]], ids=["int", "zero", "str", "list"])
 def test_a_key_that_is_not_bytes_is_refused(key) -> None:
     """``bytes(3)`` is three zero bytes, so an integer key would hash silently."""
-    with pytest.raises(TypeError, match="hmac_sha256 takes a key of bytes, bytearray or memoryview"):
+    with pytest.raises(TypeError, match="digests expects a key of bytes, bytearray or memoryview"):
         dau_crypt.digests([b"a"], "hmac_sha256", key)
 
 
